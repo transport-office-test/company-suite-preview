@@ -485,7 +485,6 @@ function build(members) {
       rug.position.set(GMX, 0.03, GMZ - 0.05); root.add(rug);
       var step = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.12, 0.45), mat(0x22304a, { roughness: 0.9 }));
       step.position.set(GMX, 0.06, GMZ + 0.95); root.add(step);
-      root.add(gnp);
       var gb = badge('gm', m.color); gb.scale.set(0.7, 0.7, 1); gb.position.set(GMX + 1.05, GY + 1.25, GMZ - 0.15); root.add(gb);
       var gp = person(m.color, { shirt: '#f4f7fb', tie: true });
       gp.position.set(GMX, GY, GMZ); gp.rotation.y = Math.PI;
