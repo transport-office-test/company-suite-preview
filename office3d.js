@@ -138,8 +138,8 @@ function build(members) {
 
   var pickables = [], people = [];
   var slots = [
-    { x: -3.4, z: -2.3 }, { x: -1.15, z: -2.3 }, { x: 1.15, z: -2.3 }, { x: 3.4, z: -2.3 },
-    { x: 0, z: 1.5 }
+    { x: -3.5, z: -2.4 }, { x: -1.17, z: -2.4 }, { x: 1.17, z: -2.4 }, { x: 3.5, z: -2.4 },
+    { x: -1.7, z: 1.7 }, { x: 1.7, z: 1.7 }
   ];
   members.forEach(function (m, i) {
     var s = slots[i] || { x: 0, z: 0 };
@@ -178,7 +178,8 @@ function fitCamera() {
   if (!S.camera || !S.el) return;
   var s = sizeOf(S.el);
   var aspect = s.w / s.h;
-  var halfH = 8.9, halfW = halfH * aspect;
+  var halfW = 6.7, halfH = halfW / aspect;
+  if (halfH > 7.6) { halfH = 7.6; halfW = halfH * aspect; }
   S.camera.left = -halfW; S.camera.right = halfW;
   S.camera.top = halfH; S.camera.bottom = -halfH;
   S.camera.updateProjectionMatrix();
@@ -188,7 +189,7 @@ function fitCamera() {
 function placeCamera() {
   var r = 20, y = 14;
   S.camera.position.set(Math.sin(S.az) * r, y, Math.cos(S.az) * r);
-  S.camera.lookAt(0, 1.25, -0.55);
+  S.camera.lookAt(0, 1.35, -0.35);
 }
 
 function tick() {
