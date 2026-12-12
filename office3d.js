@@ -170,21 +170,22 @@ function tintAvatar(obj, member) {
 }
 
 function seatAvatar(obj) {
-  var b = {};
-  obj.traverse(function (o) { if (o.isBone) b[o.name] = o; });
-  function rot(n, x) { if (b[n] && typeof x === 'number') b[n].rotation.x = x; }
-  rot('UpperLeg.L', -1.45); rot('UpperLeg.R', -1.45);
+  function rot(n, x, z) {
+    var b = boneOf(obj, n);
+    if (!b) return;
+    if (typeof x === 'number') b.rotation.x = x;
+    if (typeof z === 'number') b.rotation.z = z;
+  }
+  rot('UpperLeg.L', -1.45, 0.05); rot('UpperLeg.R', -1.45, -0.05);
   rot('LowerLeg.L', 1.5); rot('LowerLeg.R', 1.5);
   rot('Foot.L', -0.08); rot('Foot.R', -0.08);
-  rot('UpperArm.L', -0.62); rot('UpperArm.R', -0.62);
+  rot('UpperArm.L', -0.62, 0.12); rot('UpperArm.R', -0.62, -0.12);
   rot('LowerArm.L', -0.55); rot('LowerArm.R', -0.55);
-  if (b['UpperArm.L']) b['UpperArm.L'].rotation.z = 0.1;
-  if (b['UpperArm.R']) b['UpperArm.R'].rotation.z = -0.1;
 }
 
 function boneOf(obj, name) {
-  var b = null;
-  obj.traverse(function (o) { if (o.isBone && o.name === name) b = o; });
+  var want = normName(name), b = null;
+  obj.traverse(function (o) { if (!b && (o.isBone || o.type === 'Bone') && normName(o.name) === want) b = o; });
   return b;
 }
 function wp(o) { var v = new THREE.Vector3(); o.getWorldPosition(v); return v; }
