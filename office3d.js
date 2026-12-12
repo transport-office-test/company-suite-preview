@@ -226,12 +226,12 @@ var USE_AVATAR = true; // أفاتار إنساني حقيقي (Quaternius - CC0
 /* فرق بسيط بين كل موظف: لون الجاكيت، الشعر، البشرة، والطول */
 var LOOK = {
   acc: { coat: 0x2f7a6a, hair: 0x2b2118, skin: 0xd7a87e, h: 1.00 },
-  pm:  { coat: 0x3f6fc4, hair: 0x17171c, skin: 0xe8bd97, h: 0.94 },
-  con: { coat: 0xb07a3a, hair: 0x3b2a1c, skin: 0xcf9d72, h: 1.05 },
-  cli: { coat: 0x7a5cc4, hair: 0x4a2f1d, skin: 0xf0c9a4, h: 0.91 },
-  ops: { coat: 0x4f9a5e, hair: 0x241a12, skin: 0xd3a077, h: 1.03 },
+  pm:  { coat: 0x3f6fc4, hair: 0x17171c, skin: 0xe8bd97, h: 1.00 },
+  con: { coat: 0xb07a3a, hair: 0x3b2a1c, skin: 0xcf9d72, h: 1.00 },
+  cli: { coat: 0x7a5cc4, hair: 0x4a2f1d, skin: 0xf0c9a4, h: 1.00 },
+  ops: { coat: 0x4f9a5e, hair: 0x241a12, skin: 0xd3a077, h: 1.00 },
   sup: { coat: 0xb85c7a, hair: 0x2a1b14, skin: 0xecc39c, h: 0.96 },
-  gm:  { coat: 0x8a6f2f, hair: 0x241a14, skin: 0xecc39c, h: 1.14 }
+  gm:  { coat: 0x8a6f2f, hair: 0x241a14, skin: 0xecc39c, h: 1.08 }
 };
 
 function tintAvatar(obj, member) {
@@ -282,6 +282,8 @@ function buildAvatar(gltf, rec, i, root, pickables) {
   rec.body = g;
   rec.avatar = obj;
   rec.rig = rigOf(obj);
+  var pk = PROP_KIND[rec.m.id];
+  if (pk) { rec.prop = makeProp(pk); g.add(rec.prop); placeProp(rec); }
   pickables[i] = g;
   if (!S.avatarDebug) S.avatarDebug = obj;
 }
@@ -446,8 +448,7 @@ function build(members) {
       var gp = person(m.color, { shirt: '#f4f7fb', tie: true });
       gp.position.set(GMX, GY, GMZ); gp.rotation.y = Math.PI;
       gp.userData.memberId = m.id; root.add(gp);
-      var glb = label(m.name, 'المديرة العامة', m.color);
-      glb.position.set(GMX, 3.7, GMZ + 0.05); root.add(glb);
+      var glb = null;
       pickables.push(gp);
       people.push({ group: gp, base: GY, baseY: GY, phase: 0.4, memberId: m.id, label: glb, row: 'front', slot: { x: GMX, z: GMZ }, dz: 0, faceYaw: Math.PI, gm: true, homeX: GMX, homeZ: GMZ, homeYaw: Math.PI, mode: 'idle', nextWalk: 6, yaw: Math.PI, pi: 0, path: [], m: m });
       return;
@@ -463,9 +464,7 @@ function build(members) {
     p.rotation.y = Math.PI;
     p.userData.memberId = m.id;
     root.add(p);
-    var lb = label(m.name, SYSTEM_SHORT[m.id] || '', m.color);
-    lb.position.set(s.x, i < 4 ? 2.58 : 2.2, s.z + 0.62);
-    root.add(lb);
+    var lb = null; // اللافتات بقت DOM فوق الكانفس عشان متتراكبش
     pickables.push(p);
     people.push({ group: p, base: p.position.y, baseY: 0, phase: i * 1.3, memberId: m.id, label: lb, row: i < 4 ? 'back' : 'front', slot: s, dz: 0.62, homeX: s.x, homeZ: s.z + 0.62, homeYaw: Math.PI, mode: 'idle', nextWalk: 3 + i * 1.6, yaw: Math.PI, pi: 0, path: [], m: m });
   });
@@ -513,6 +512,7 @@ var WALK_MAX = (window.innerWidth < 560) ? 2 : 3;
 S.walkers = 0;
 S.lastT = 0;
 
+var ARM_DOWN = 1.18;   // ينزّل الإيد من وضع T لوضع جانبي طبيعي
 function rigOf(obj) {
   var r = { legL: null, legR: null, armL: null, armR: null, head: null };
   obj.traverse(function (o) {
@@ -522,7 +522,12 @@ function rigOf(obj) {
     else if (o.name === 'UpperArmL') r.armL = o;
     else if (o.name === 'UpperArmR') r.armR = o;
     else if (o.name === 'Head') r.head = o;
+    else if (o.name === 'WristR') r.wrist = o;
+    else if (/^(Index|Middle|Ring|Pinky|Thumb)[123][LR]$/.test(o.name)) { r.fingers = r.fingers || []; r.fingers.push(o); }
   });
+  if (r.armL) { r.armL.rotation.z = ARM_DOWN; r.armLBase = ARM_DOWN; }
+  if (r.armR) { r.armR.rotation.z = -ARM_DOWN; r.armRBase = -ARM_DOWN; }
+  if (r.fingers) r.fingers.forEach(function (f) { f.rotation.z = (f.name.indexOf('L') > -1 ? -0.55 : 0.55); });
   return r;
 }
 
@@ -634,7 +639,125 @@ function stepPerson(p, t, dt) {
       else p.nextWalk = t + 2 + Math.random() * 3;
     }
   }
-  if (p.label) { p.label.position.x = bg.position.x; p.label.position.z = bg.position.z; }
+}
+
+/* ---------- لافتات DOM فوق الكانفس: مفيش تراكب ---------- */
+var _v = null;
+function makeLabels(el) {
+  var layer = document.createElement('div');
+  layer.className = 'o3d-labels';
+  el.appendChild(layer);
+  S.labelLayer = layer;
+  S.hoverId = null;
+  S.people.forEach(function (p) {
+    var d = document.createElement('div');
+    d.className = 'o3d-label';
+    d.dir = 'rtl';
+    d.style.borderColor = p.m.color;
+    d.innerHTML = '<b>' + p.m.name + '</b><i>' + (p.gm ? 'المديرة العامة' : (p.m.role || '')) + '</i>';
+    layer.appendChild(d);
+    d.style.display = 'none';
+    p.dom = d;
+    d.classList.add('full');
+    p.wFull = d.offsetWidth || 96; p.hFull = d.offsetHeight || 34;
+    d.classList.remove('full'); d.classList.add('mini');
+    p.wMini = d.offsetWidth || 54; p.hMini = d.offsetHeight || 20;
+    d.classList.remove('mini');
+  });
+  var cvs = S.renderer.domElement;
+  cvs.addEventListener('pointermove', function (e) {
+    var id = pick(e.clientX, e.clientY);
+    S.hoverId = id;
+  });
+  cvs.addEventListener('pointerleave', function () { S.hoverId = null; });
+}
+
+function updateLabels() {
+  if (!S.labelLayer || !S.camera || !S.people.length) return;
+  if (S.labelsHidden) { S.people.forEach(function (p) { if (p.dom) p.dom.style.display = 'none'; }); return; }
+  if (!_v) _v = new THREE.Vector3();
+  var w = S.el.clientWidth || 360, h = S.el.clientHeight || 320;
+  var list = [];
+  for (var i = 0; i < S.people.length; i++) {
+    var p = S.people[i], bg = p.body || p.group;
+    if (!bg) continue;
+    _v.set(0, 1.78, 0);
+    bg.localToWorld(_v);
+    _v.project(S.camera);
+    if (_v.z > 1 || _v.z < -1) { if (p.dom) p.dom.style.display = 'none'; continue; }
+    var sx = (_v.x * 0.5 + 0.5) * w, sy = (-_v.y * 0.5 + 0.5) * h;
+    if (sx < -40 || sx > w + 40 || sy < -30 || sy > h + 40) { if (p.dom) p.dom.style.display = 'none'; continue; }
+    list.push({ p: p, x: sx, y: sy, z: _v.z });
+  }
+  list.sort(function (a, b) { return a.z - b.z; });   // الأقرب للكاميرا الأول
+  var placed = [];
+  function hits(x, y, lw, lh) {
+    var r = { x1: x - lw / 2 - 3, x2: x + lw / 2 + 3, y1: y - lh - 3, y2: y + 3 };
+    for (var k = 0; k < placed.length; k++) {
+      var q = placed[k];
+      if (r.x1 < q.x2 && r.x2 > q.x1 && r.y1 < q.y2 && r.y2 > q.y1) return true;
+    }
+    return false;
+  }
+  for (var j = 0; j < list.length; j++) {
+    var it = list[j], p2 = it.p, d = p2.dom;
+    if (!d) continue;
+    var full = (j < 2) || (S.hoverId && S.hoverId === p2.memberId);
+    var lw = full ? p2.wFull : p2.wMini, lh = full ? p2.hFull : p2.hMini;
+    if (full) { d.classList.add('full'); d.classList.remove('mini'); }
+    else { d.classList.add('mini'); d.classList.remove('full'); }
+    var x = Math.min(w - lw / 2 - 4, Math.max(lw / 2 + 4, it.x));
+    var y = it.y;
+    var tries = 0;
+    while (hits(x, y, lw, lh) && tries < 7) { y -= (lh + 5); tries++; }
+    if (y - lh < 2 || hits(x, y, lw, lh)) {
+      if (full && j > 1) { lw = p2.wMini; lh = p2.hMini; d.classList.add('mini'); d.classList.remove('full'); y = it.y; tries = 0; while (hits(x, y, lw, lh) && tries < 7) { y -= (lh + 5); tries++; } }
+      if (y - lh < 2 || hits(x, y, lw, lh)) { d.style.display = 'none'; continue; }
+    }
+    d.style.display = 'block';
+    d.style.transform = 'translate(-50%,-100%) translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
+    placed.push({ x1: x - lw / 2 - 3, x2: x + lw / 2 + 3, y1: y - lh - 3, y2: y + 3 });
+  }
+}
+
+/* ---------- حاجة في الإيد ---------- */
+var PROP_KIND = { con: 'clipboard', cli: 'folder', acc: 'tablet', ops: 'papers', sup: 'notebook', pm: 'slimfolder', gm: 'slimfolder' };
+function makeProp(kind) {
+  var g = new THREE.Group();
+  var dark = mat(0x1b2434, { roughness: 0.7 });
+  var white = mat(0xf3f7fc, { roughness: 0.9 });
+  var card = mat(0xd8e2ee, { roughness: 0.9 });
+  if (kind === 'clipboard') {
+    var b = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.30, 0.012), mat(0x8b6a44, { roughness: 0.85 })); g.add(b);
+    var pp = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.26, 0.006), white); pp.position.z = 0.010; g.add(pp);
+    var cl = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.03, 0.018), mat(0x9aa7b8, { roughness: 0.35, metalness: 0.5 })); cl.position.set(0, 0.145, 0.012); g.add(cl);
+  } else if (kind === 'folder') {
+    var f = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.32, 0.02), mat(0x2f6fd0, { roughness: 0.75 })); g.add(f);
+    var tab = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.03, 0.021), card); tab.position.set(0.06, 0.165, 0); g.add(tab);
+  } else if (kind === 'slimfolder') {
+    var sf = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.30, 0.012), mat(0x8a6f2f, { roughness: 0.6 })); g.add(sf);
+  } else if (kind === 'tablet') {
+    var t = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.29, 0.014), dark); g.add(t);
+    var scr = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.25, 0.004), new THREE.MeshBasicMaterial({ color: 0x2f6f8f })); scr.position.z = 0.009; g.add(scr);
+  } else if (kind === 'notebook') {
+    var n = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.24, 0.03), mat(0x7a2f3a, { roughness: 0.8 })); g.add(n);
+    var pg = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.23, 0.004), white); pg.position.z = 0.017; g.add(pg);
+  } else {
+    var a1 = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.27, 0.006), white); g.add(a1);
+    var a2 = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.26, 0.005), card); a2.position.set(0.006, -0.004, 0.008); g.add(a2);
+    var a3 = new THREE.Mesh(new THREE.BoxGeometry(0.185, 0.25, 0.005), white); a3.position.set(-0.005, 0.003, 0.015); g.add(a3);
+  }
+  g.rotation.x = -0.18;
+  return g;
+}
+
+var _w = null;
+function placeProp(p) {
+  if (!p.prop || !p.rig || !p.rig.wrist || !p.body) return;
+  if (!_w) _w = new THREE.Vector3();
+  p.rig.wrist.getWorldPosition(_w);
+  p.body.worldToLocal(_w);
+  p.prop.position.set(_w.x, _w.y + 0.02, _w.z - 0.02);
 }
 
 function tick() {
@@ -642,8 +765,9 @@ function tick() {
   var t = performance.now() / 1000;
   var dt = S.lastT ? Math.min(0.05, t - S.lastT) : 0.016;
   S.lastT = t;
-  for (var i = 0; i < S.people.length; i++) stepPerson(S.people[i], t, dt);
+  for (var i = 0; i < S.people.length; i++) { stepPerson(S.people[i], t, dt); placeProp(S.people[i]); }
   S.renderer.render(S.scene, S.camera);
+  updateLabels();
 }
 
 var RAY = null;
@@ -674,6 +798,7 @@ window.Office3D = {
     el.appendChild(S.renderer.domElement);
     S.camera = new THREE.OrthographicCamera(-8, 8, 6, -6, 0.1, 100);
     fitCamera(); placeCamera();
+    makeLabels(el);
 
     var canvas = S.renderer.domElement;
     canvas.style.width = '100%'; canvas.style.height = '100%'; canvas.style.display = 'block';
@@ -723,7 +848,7 @@ window.Office3D = {
     S.locked = true;
     S.camera.left = -halfW; S.camera.right = halfW; S.camera.top = halfH; S.camera.bottom = -halfH;
     S.camera.updateProjectionMatrix();
-    S.people.forEach(function (q) { if (q.label) q.label.visible = false; });
+    S.labelsHidden = true;
     S.camTarget = { x: v.x, y: halfH > 0.8 ? 0.85 : 1.16, z: v.z };
     S.renderer.setSize(s.w, s.h, false);
     placeCamera();
@@ -732,9 +857,10 @@ window.Office3D = {
   setAz: function (a) { S.az = a; placeCamera(); },
   enableAvatar: function () { if (!S.root) return 'no-root'; loadAvatars(S.people, S.root, S.pickables); return 'started'; },
   align: function () { var n = 0; S.people.forEach(function (p) { if (p.avatar) n++; }); return n; },
+  walkNow: function (n) { var k = 0; S.people.forEach(function (p) { if (k < (n || 2) && !p.gm && p.mode === 'idle' && p.body) { startWalk(p, performance.now() / 1000); k++; } }); return k; },
   bones: function () { if (!S.avatarDebug) return []; var out = []; S.avatarDebug.traverse(function (o) { if (o.isBone) out.push(o.name); }); return out; },
   bone: function (n, x, z) { if (!S.avatarDebug) return false; var b = null; S.avatarDebug.traverse(function (o) { if (o.isBone && o.name === n) b = o; }); if (!b) return false; if (typeof x === 'number') b.rotation.x = x; if (typeof z === 'number') b.rotation.z = z; return true; },
-  reset: function () { S.az = 0.72; S.locked = false; S.camTarget = null; S.people.forEach(function (q) { if (q.label) q.label.visible = true; }); fitCamera(); placeCamera(); },
+  reset: function () { S.az = 0.72; S.locked = false; S.camTarget = null; S.labelsHidden = false; fitCamera(); placeCamera(); },
   unmount: function () {
     if (S.raf) cancelAnimationFrame(S.raf);
     S.raf = 0;
@@ -745,6 +871,8 @@ window.Office3D = {
       if (S.renderer.domElement && S.renderer.domElement.parentNode) S.renderer.domElement.parentNode.removeChild(S.renderer.domElement);
       S.renderer = null;
     }
+    if (S.labelLayer && S.labelLayer.parentNode) S.labelLayer.parentNode.removeChild(S.labelLayer);
+    S.labelLayer = null;
     S.scene = null; S.camera = null; S.el = null; S.people = []; S.pickables = [];
   }
 };
