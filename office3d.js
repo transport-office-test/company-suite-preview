@@ -241,7 +241,7 @@ function sizeOf(el) {
 }
 
 function fitCamera() {
-  if (!S.camera || !S.el) return;
+  if (!S.camera || !S.el || S.locked) return;
   var s = sizeOf(S.el);
   var aspect = s.w / s.h;
   var halfW = 4.75, halfH = halfW / aspect;
@@ -337,7 +337,8 @@ window.Office3D = {
     p.group.getWorldPosition(v);
     var s = sizeOf(S.el), aspect = s.w / s.h;
     var halfW = 1.15, halfH = halfW / aspect;
-    if (halfH < 1.2) { halfH = 1.2; halfW = halfH * aspect; }
+    if (halfH < 1.65) { halfH = 1.65; halfW = halfH * aspect; }
+    S.locked = true;
     S.camera.left = -halfW; S.camera.right = halfW; S.camera.top = halfH; S.camera.bottom = -halfH;
     S.camera.updateProjectionMatrix();
     var r = 12, y = 9;
@@ -345,7 +346,7 @@ window.Office3D = {
     S.camera.lookAt(v.x, 1.15, v.z);
     return true;
   },
-  reset: function () { fitCamera(); placeCamera(); },
+  reset: function () { S.locked = false; fitCamera(); placeCamera(); },
   unmount: function () {
     if (S.raf) cancelAnimationFrame(S.raf);
     S.raf = 0;
