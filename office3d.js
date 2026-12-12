@@ -535,10 +535,10 @@ function fitCamera() {
   S.renderer.setSize(s.w, s.h, false);
   placeCamera();
   S.camera.updateMatrixWorld(true);
-  var halfH = 5.2, halfW = halfH * aspect, cx = 0, cy = 0;
+  var halfH = Math.max(4.5, 5.9 / aspect), halfW = halfH * aspect, cx = 0, cy = 0;
   var box = null;
   try { box = new THREE.Box3().setFromObject(S.root || S.scene); } catch (e) { box = null; }
-  if (box && isFinite(box.min.x) && !box.isEmpty()) {
+  if (false && box && isFinite(box.min.x) && !box.isEmpty()) {
     var inv = new THREE.Matrix4().copy(S.camera.matrixWorld).invert();
     var mn = box.min, mx = box.max, v = new THREE.Vector3();
     var minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
