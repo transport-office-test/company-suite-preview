@@ -401,7 +401,7 @@ function fitCamera() {
   if (!S.camera || !S.el || S.locked) return;
   var s = sizeOf(S.el);
   var aspect = s.w / s.h;
-  var halfW = 4.75, halfH = halfW / aspect;
+  var halfW = 5.15, halfH = halfW / aspect;
   S.camera.left = -halfW; S.camera.right = halfW;
   S.camera.top = halfH; S.camera.bottom = -halfH;
   S.camera.updateProjectionMatrix();
