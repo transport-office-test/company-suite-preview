@@ -71,7 +71,7 @@
       return 'أهلاً بيك. أنا ' + m.name + '، ' + m.role + ' في مسار. أقدر أساعدك في: ' + m.skills.slice(0, 3).join('، ') + '.';
     }
     if (has(['شغلك', 'بتعمل', 'وظيفتك', 'دورك', 'مسؤول عن'])) {
-      return 'شغلي: ' + m.about + '.\\nبشتغل على: ' + m.skills.join(' · ') + '.\\nقوللي اللي محتاجه وأنا أبدأ فيه.';
+      return 'شغلي: ' + m.about + '.\nبشتغل على: ' + m.skills.join(' · ') + '.\nقوللي اللي محتاجه وأنا أبدأ فيه.';
     }
     if (id === 'acc') {
       if (has(['فاتورة', 'فاتوره'])) return 'تمام. الفاتورة بتحتاج: اسم العميل، البنود، نسبة الضريبة، وتاريخ الاستحقاق. ابعتلي التفاصيل وأنا أجهزهالك.';
@@ -148,7 +148,7 @@
     if (!body) return;
     body.innerHTML = th.map(function (x) {
       return '<div class="msg ' + (x.who === 'me' ? 'me' : 'agent') + '">' +
-        '<div class="bubble">' + esc(x.text).replace(/\\n/g, '<br>') + '</div>' +
+        '<div class="bubble">' + esc(x.text).replace(/\n/g, '<br>') + '</div>' +
         '<div class="t">' + clock(x.ts) + '</div></div>';
     }).join('') + (state.typing === id ? '<div class="msg agent"><div class="bubble typing"><i></i><i></i><i></i></div></div>' : '');
     var sugs = document.getElementById('chatSugs');
