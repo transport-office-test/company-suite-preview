@@ -307,6 +307,33 @@ function loadAvatars(people, root, pickables) {
   }).catch(function (e) { window.__avatarErr = 'data: ' + (e && e.message ? e.message : e); });
 }
 
+
+function namePlate(name, role) {
+  var c = document.createElement('canvas'); c.width = 512; c.height = 176;
+  var g = c.getContext('2d');
+  g.clearRect(0, 0, 512, 176);
+  var r = 26;
+  g.beginPath();
+  g.moveTo(8 + r, 8); g.lineTo(504 - r, 8); g.quadraticCurveTo(504, 8, 504, 8 + r);
+  g.lineTo(504, 168 - r); g.quadraticCurveTo(504, 168, 504 - r, 168);
+  g.lineTo(8 + r, 168); g.quadraticCurveTo(8, 168, 8, 168 - r);
+  g.lineTo(8, 8 + r); g.quadraticCurveTo(8, 8, 8 + r, 8); g.closePath();
+  var grad = g.createLinearGradient(0, 0, 0, 176);
+  grad.addColorStop(0, '#16233a'); grad.addColorStop(1, '#0b1524');
+  g.fillStyle = grad; g.fill();
+  g.strokeStyle = 'rgba(45,212,191,0.55)'; g.lineWidth = 4; g.stroke();
+  g.textAlign = 'center'; g.direction = 'rtl';
+  g.fillStyle = '#eef5ff'; g.font = '600 54px "Segoe UI", Tahoma, Arial, sans-serif';
+  g.fillText(name, 256, 82);
+  g.fillStyle = '#8fa8c4'; g.font = '400 32px "Segoe UI", Tahoma, Arial, sans-serif';
+  g.fillText(role || '', 256, 136);
+  var tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  var m = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.213), new THREE.MeshBasicMaterial({ map: tex, transparent: true }));
+  return m;
+}
+
 function desk(screenColor) {
   var g = new THREE.Group();
   var top = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.09, 1.0), mat(0xd9e2ec, { roughness: 0.5 }));
@@ -404,7 +431,15 @@ function build(members) {
   scene.fog = new THREE.Fog(0x0a1220, 26, 46);
 
   scene.add(new THREE.HemisphereLight(0xdfefff, 0x1a2436, 1.15));
-  var d1 = new THREE.DirectionalLight(0xffffff, 1.5); d1.position.set(7, 12, 8); scene.add(d1);
+  var d1 = new THREE.DirectionalLight(0xfff4e6, 1.35); d1.position.set(7, 13, 9);
+  d1.castShadow = true;
+  d1.shadow.mapSize.set(1024, 1024);
+  d1.shadow.camera.left = -9; d1.shadow.camera.right = 9;
+  d1.shadow.camera.top = 9; d1.shadow.camera.bottom = -9;
+  d1.shadow.camera.near = 1; d1.shadow.camera.far = 40;
+  d1.shadow.bias = -0.0016; d1.shadow.radius = 3;
+  scene.add(d1);
+  var fill = new THREE.DirectionalLight(0x9fc0ff, 0.35); fill.position.set(-6, 5, 7); scene.add(fill);
   var d2 = new THREE.DirectionalLight(0x2dd4bf, 0.55); d2.position.set(-8, 6, -6); scene.add(d2);
 
   var root = new THREE.Group(); root.rotation.y = Math.PI / 2; scene.add(root);
@@ -449,6 +484,10 @@ function build(members) {
       rug.position.set(GMX, 0.03, GMZ - 0.05); root.add(rug);
       var step = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.12, 0.45), mat(0x22304a, { roughness: 0.9 }));
       step.position.set(GMX, 0.06, GMZ + 0.95); root.add(step);
+      var gnp = namePlate(m.name, m.role);
+      gnp.position.set(GMX + 0.82, GY + 0.03, GMZ + 0.52);
+      gnp.rotation.set(-0.5, 0, 0);
+      root.add(gnp);
       var gb = badge('gm', m.color); gb.scale.set(0.7, 0.7, 1); gb.position.set(GMX + 1.05, GY + 1.25, GMZ - 0.15); root.add(gb);
       var gp = person(m.color, { shirt: '#f4f7fb', tie: true });
       gp.position.set(GMX, GY, GMZ); gp.rotation.y = Math.PI;
@@ -460,6 +499,11 @@ function build(members) {
     }
     var s = slots[i] || { x: 0, z: 0 };
     var d = desk(m.color); d.position.set(s.x, 0, s.z); root.add(d);
+    var np = namePlate(m.name, m.role);
+    np.position.set(s.x + 0.58, 0.80, s.z + 0.30);
+    np.rotation.set(-0.52, 0, 0);
+    root.add(np);
+    np.userData.plateFor = m.id;
     var bd = badge(m.id, m.color);
     bd.position.set(s.x + 0.72, 1.0, s.z + 0.3);
     root.add(bd);
@@ -513,7 +557,7 @@ function placeCamera() {
 /* ---------- حركة الموظفين في المكتب ---------- */
 var CORR = -0.35;
 var WALK_SPEED = 0.8;
-var WALK_MAX = 1;   // واحد بس يسيب مكتبه في نفس الوقت
+var WALK_MAX = 0;   // المشهد ساكن دلوقتي: مفيش حد يسيب مكتبه
 S.walkers = 0;
 S.lastT = 0;
 
@@ -565,6 +609,7 @@ function pathTo(from, to, fromFront, toFront) {
 }
 
 function startWalk(p, t) {
+  if (WALK_MAX < 1) return;
   var pool = S.people.filter(function (q) { return q !== p && !q.gm; });
   var to = pool[Math.floor(Math.random() * pool.length)];
   var out = pathTo({ x: p.homeX, z: p.homeZ }, { x: to.homeX, z: to.homeZ }, p.row === 'front', to.row === 'front');
@@ -675,7 +720,6 @@ function stepPerson(p, t, dt) {
     bg.rotation.y = easeAngle(bg.rotation.y, p.homeYaw + Math.sin(t * 0.45 + p.phase) * sway, Math.min(1, dt * 2.5));
     bg.rotation.z = lean;
     bg.position.y = base + Math.sin(t * 1.4 + p.phase) * 0.02;
-    if (p.gm && t > p.nextWalk) startPace(p, t);
   }
   if (p.prop) placeProp(p);
 }
@@ -716,6 +760,21 @@ function updateLabels() {
   if (S.labelsHidden) { S.people.forEach(function (p) { if (p.dom) p.dom.style.display = 'none'; }); return; }
   if (!_v) _v = new THREE.Vector3();
   var w = S.el.clientWidth || 360, h = S.el.clientHeight || 320;
+  S.people.forEach(function (q) { if (q.dom && (!S.hoverId || q.memberId !== S.hoverId)) q.dom.style.display = 'none'; });
+  var only = null;
+  if (S.hoverId) { S.people.forEach(function (q) { if (q.memberId === S.hoverId) only = q; }); }
+  if (!only) return;
+  if (only.dom) {
+    var bx = only.body || only.group;
+    if (bx) {
+      _v.set(0, 1.86, 0); bx.localToWorld(_v); _v.project(S.camera);
+      var hx = (_v.x * 0.5 + 0.5) * w, hy = (-_v.y * 0.5 + 0.5) * h;
+      only.dom.classList.add('full'); only.dom.classList.remove('mini');
+      only.dom.style.display = 'block';
+      only.dom.style.transform = 'translate(-50%,-100%) translate(' + hx.toFixed(1) + 'px,' + hy.toFixed(1) + 'px)';
+    }
+  }
+  return;
   var list = [];
   for (var i = 0; i < S.people.length; i++) {
     var p = S.people[i], bg = p.body || p.group;
@@ -839,6 +898,11 @@ window.Office3D = {
     var built = build(members);
     S.scene = built.scene; S.pickables = built.pickables; S.people = built.people; S.root = built.root; S.root = built.root;
     S.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+    S.renderer.shadowMap.enabled = true;
+    S.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    S.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    S.renderer.toneMappingExposure = 1.05;
+    S.scene.traverse(function (o) { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
     S.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     S.renderer.outputColorSpace = THREE.SRGBColorSpace;
     el.appendChild(S.renderer.domElement);
