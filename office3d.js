@@ -348,7 +348,7 @@ function build(members) {
   var back = new THREE.Mesh(new THREE.BoxGeometry(11.5, 5, 0.3), wallMat);
   back.position.set(0, 2.5, -4.2); root.add(back);
   var side = new THREE.Mesh(new THREE.BoxGeometry(0.3, 5, 8.6), wallMat);
-  side.position.set(-5.6, 2.5, 0); root.add(side);
+  side.position.set(5.6, 2.5, 0); root.add(side);
 
   var win = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.9), new THREE.MeshBasicMaterial({ color: 0x2b5f8f }));
   win.position.set(1.4, 3.1, -4.03); root.add(win);
