@@ -182,19 +182,28 @@ function seatAvatar(obj) {
   if (b['UpperArm.R']) b['UpperArm.R'].rotation.z = -0.1;
 }
 
-function placeAvatar(obj, group) {
+function boneOf(obj, name) {
+  var b = null;
+  obj.traverse(function (o) { if (o.isBone && o.name === name) b = o; });
+  return b;
+}
+function wp(o) { var v = new THREE.Vector3(); o.getWorldPosition(v); return v; }
+
+function fitAvatar(obj, group) {
+  var head = boneOf(obj, 'Head'), hips = boneOf(obj, 'Hips');
+  var footL = boneOf(obj, 'Foot.L'), footR = boneOf(obj, 'Foot.R');
+  if (!head || !hips || !footL) return false;
   obj.updateMatrixWorld(true);
-  var box = new THREE.Box3().setFromObject(obj);
-  obj.position.y += -box.min.y;
+  var d = Math.abs(wp(head).y - wp(footL).y);
+  if (!d) return false;
+  obj.scale.multiplyScalar(0.92 / d);
   obj.updateMatrixWorld(true);
-  var hips = null;
-  obj.traverse(function (o) { if (o.isBone && o.name === 'Hips') hips = o; });
-  if (hips) {
-    var wp = new THREE.Vector3(); hips.getWorldPosition(wp);
-    var gp = new THREE.Vector3(); group.getWorldPosition(gp);
-    obj.position.z += (0.17 - (wp.z - gp.z));
-  }
+  var fy = Math.min(wp(footL).y, footR ? wp(footR).y : Infinity);
+  obj.position.y += (group.position.y - fy);
   obj.updateMatrixWorld(true);
+  obj.position.z += (group.position.z + 0.2 - wp(hips).z);
+  obj.updateMatrixWorld(true);
+  return true;
 }
 
 function avatarBuffer() {
@@ -215,14 +224,14 @@ function loadAvatars(people, root, pickables) {
       tintAvatar(obj, rec.m);
       var b0 = new THREE.Box3().setFromObject(obj);
       var h0 = Math.max(0.01, b0.max.y - b0.min.y);
-      obj.scale.setScalar(1.72 / h0);
       seatAvatar(obj);
       var g = new THREE.Group();
       g.position.set(rec.slot.x, 0, rec.slot.z + 0.72);
       g.userData.memberId = rec.memberId;
       g.add(obj);
       root.add(g);
-      placeAvatar(obj, g);
+      var ok = fitAvatar(obj, g);
+      if (!ok) { root.remove(g); return; }
       if (rec.group && rec.group.parent) rec.group.parent.remove(rec.group);
       rec.body = g;
       rec.avatar = obj;
