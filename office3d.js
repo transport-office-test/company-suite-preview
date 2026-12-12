@@ -1,7 +1,7 @@
 /* مكتب مسار 3D — Three.js (isometric) */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js';
 
-var S = { renderer: null, scene: null, camera: null, raf: 0, root: null, pickables: [], people: [], drag: null, az: 3.62, el: null, ro: null };
+var S = { renderer: null, scene: null, camera: null, raf: 0, root: null, pickables: [], people: [], drag: null, az: 0.72, el: null, ro: null };
 
 function mat(color, opts) { return new THREE.MeshStandardMaterial(Object.assign({ color: color, roughness: 0.72, metalness: 0.05 }, opts || {})); }
 
@@ -45,25 +45,37 @@ function person(color, opts) {
   head.scale.set(0.92, 1.05, 0.98);
   head.position.y = 1.34; g.add(head);
 
-  var hair = new THREE.Mesh(new THREE.SphereGeometry(0.152, 22, 16, 0, Math.PI * 2, 0, Math.PI * 0.62), mat(hairCol, { roughness: 0.95 }));
-  hair.position.set(0, 1.345, 0.006); g.add(hair);
+  var hairM = mat(hairCol, { roughness: 0.95 });
+  var hair = new THREE.Mesh(new THREE.SphereGeometry(0.152, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.40), hairM);
+  hair.position.set(0, 1.35, 0.004); g.add(hair);
+  var hairBack = new THREE.Mesh(new THREE.SphereGeometry(0.122, 20, 16), hairM);
+  hairBack.position.set(0, 1.322, 0.062); hairBack.scale.set(1.14, 1.06, 0.9); g.add(hairBack);
 
   var neck = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.062, 0.09, 12), skin);
   neck.position.y = 1.21; g.add(neck);
 
   // عينين + حواجب + مناخير + فم
+  var eyeWhite = mat(0xf7fafc, { roughness: 0.35 });
+  var eyeDark = mat(0x16202e, { roughness: 0.25 });
   [-1, 1].forEach(function (s) {
-    var eye = new THREE.Mesh(new THREE.SphereGeometry(0.021, 10, 8), mat(0x1b2434, { roughness: 0.3 }));
-    eye.position.set(s * 0.052, 1.352, -0.132); g.add(eye);
-    var brow = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.011, 0.012), mat(hairCol));
-    brow.position.set(s * 0.052, 1.383, -0.133); g.add(brow);
+    var eye = new THREE.Mesh(new THREE.SphereGeometry(0.027, 12, 10), eyeWhite);
+    eye.position.set(s * 0.053, 1.352, -0.124); eye.scale.set(1, 0.9, 0.7); g.add(eye);
+    var pupil = new THREE.Mesh(new THREE.SphereGeometry(0.0135, 10, 8), eyeDark);
+    pupil.position.set(s * 0.053, 1.35, -0.139); g.add(pupil);
+    var brow = new THREE.Mesh(new THREE.BoxGeometry(0.058, 0.013, 0.014), mat(hairCol));
+    brow.position.set(s * 0.053, 1.386, -0.132); g.add(brow);
     var ear = new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 8), skin);
     ear.position.set(s * 0.138, 1.34, 0); ear.scale.set(0.6, 1, 0.8); g.add(ear);
   });
   var nose = new THREE.Mesh(new THREE.ConeGeometry(0.022, 0.055, 8), skin);
   nose.rotation.x = Math.PI / 2; nose.position.set(0, 1.318, -0.146); g.add(nose);
-  var mouth = new THREE.Mesh(new THREE.BoxGeometry(0.062, 0.012, 0.014), mat(0x8d4a4a));
-  mouth.position.set(0, 1.276, -0.133); g.add(mouth);
+  var lipM = mat(0x8a3f45, { roughness: 0.55 });
+  var mouth = new THREE.Mesh(new THREE.BoxGeometry(0.072, 0.014, 0.014), lipM);
+  mouth.position.set(0, 1.276, -0.134); g.add(mouth);
+  [-1, 1].forEach(function (s) {
+    var lipEnd = new THREE.Mesh(new THREE.SphereGeometry(0.011, 8, 8), lipM);
+    lipEnd.position.set(s * 0.036, 1.281, -0.132); g.add(lipEnd);
+  });
 
   // ---- جسم وقميص ----
   var torso = new THREE.Mesh(new THREE.CylinderGeometry(0.185, 0.165, 0.42, 16), shirt);
@@ -220,7 +232,7 @@ function build(members) {
     lb.position.set(s.x, 2.15, s.z + 0.6);
     root.add(lb);
     pickables.push(p);
-    people.push({ group: p, base: p.position.y, phase: i * 1.3, memberId: m.id });
+    people.push({ group: p, base: p.position.y, phase: i * 1.3, memberId: m.id, label: lb });
   });
 
   [[-5.0, 3.4], [5.0, 3.4], [5.2, -3.6], [-5.2, -3.6]].forEach(function (p) {
@@ -253,7 +265,7 @@ function fitCamera() {
 
 function placeCamera() {
   var t = S.camTarget || { x: 0, y: 1.25, z: 0.1 };
-  var r = S.camTarget ? 14 : 17, y = S.camTarget ? 10 : 17;
+  var r = S.camTarget ? 4.6 : 17, y = S.camTarget ? 3.0 : 17;
   S.camera.position.set(t.x + Math.sin(S.az) * r, y, t.z + Math.cos(S.az) * r);
   S.camera.lookAt(t.x, t.y, t.z);
 }
@@ -308,7 +320,7 @@ window.Office3D = {
       var dx = e.clientX - last.x;
       if (Math.abs(dx) > 4) moved = true;
       S.az -= dx * 0.006;
-      S.az = Math.max(3.0, Math.min(4.3, S.az));
+      S.az = Math.max(-0.15, Math.min(1.55, S.az));
       last = { x: e.clientX, y: e.clientY };
       placeCamera();
     }
@@ -329,7 +341,7 @@ window.Office3D = {
     S.ro.observe(el);
     tick();
   },
-  focus: function (id) {
+  focus: function (id, h) {
     if (!S.camera || !S.el) return false;
     var p = null;
     for (var i = 0; i < S.people.length; i++) if (S.people[i].memberId === id) p = S.people[i];
@@ -337,17 +349,20 @@ window.Office3D = {
     var v = new THREE.Vector3();
     p.group.getWorldPosition(v);
     var s = sizeOf(S.el), aspect = s.w / s.h;
-    var halfW = 1.15, halfH = halfW / aspect;
-    if (halfH < 1.65) { halfH = 1.65; halfW = halfH * aspect; }
+    var halfH = h || 0.46;
+    if (halfH < 0.3) halfH = 0.3;
+    var halfW = halfH * aspect;
     S.locked = true;
     S.camera.left = -halfW; S.camera.right = halfW; S.camera.top = halfH; S.camera.bottom = -halfH;
     S.camera.updateProjectionMatrix();
-    S.camTarget = { x: v.x, y: 1.0, z: v.z };
+    S.people.forEach(function (q) { if (q.label) q.label.visible = false; });
+    S.camTarget = { x: v.x, y: halfH > 0.8 ? 0.85 : 1.16, z: v.z };
     S.renderer.setSize(s.w, s.h, false);
     placeCamera();
     return true;
   },
-  reset: function () { S.locked = false; S.camTarget = null; fitCamera(); placeCamera(); },
+  setAz: function (a) { S.az = a; placeCamera(); },
+  reset: function () { S.locked = false; S.camTarget = null; S.people.forEach(function (q) { if (q.label) q.label.visible = true; }); fitCamera(); placeCamera(); },
   unmount: function () {
     if (S.raf) cancelAnimationFrame(S.raf);
     S.raf = 0;
