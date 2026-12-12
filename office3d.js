@@ -334,10 +334,10 @@ function namePlate(name, role) {
 
 function desk(screenColor) {
   var g = new THREE.Group();
-  var top = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.06, 1.0), mat(0xe7edf5, { roughness: 0.42, metalness: 0.08 }));
+  var top = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.06, 1.0), mat(0x3b2c22, { roughness: 0.55, metalness: 0.12 }));
   top.position.y = 0.75; g.add(top);
   // حرف معدني رفيع تحت السطح: شكل أنضف من البلوك الأبيض
-  var edge = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.035, 0.96), mat(0x8f9db2, { roughness: 0.35, metalness: 0.55 }));
+  var edge = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.035, 0.96), mat(0xa9b6c9, { roughness: 0.3, metalness: 0.65 }));
   edge.position.y = 0.705; g.add(edge);
   var steel = mat(0x39445a, { roughness: 0.45, metalness: 0.5 });
   [[-0.84, -0.40], [0.84, -0.40], [-0.84, 0.40], [0.84, 0.40]].forEach(function (p) {
@@ -353,7 +353,7 @@ function desk(screenColor) {
   screen.position.set(0, 1.06, -0.21); screen.rotation.x = -0.1; g.add(screen);
   var stand = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.06, 0.18, 8), mat(0x2a3546));
   stand.position.set(0, 0.83, -0.24); g.add(stand);
-  var kb = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.02, 0.18), mat(0x2a3546));
+  var kb = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.02, 0.18), mat(0x9aa8bd, { roughness: 0.55 }));
   kb.position.set(0, 0.79, 0.12); g.add(kb);
   return g;
 }
@@ -469,13 +469,13 @@ function build(members) {
   scene.fog = new THREE.Fog(0x0a1220, 26, 46);
 
   scene.add(new THREE.HemisphereLight(0xdfefff, 0x1a2436, 1.15));
-  var d1 = new THREE.DirectionalLight(0xfff4e6, 1.35); d1.position.set(7, 13, 9);
+  var d1 = new THREE.DirectionalLight(0xfff4e6, 1.15); d1.position.set(7, 13, 9);
   d1.castShadow = true;
   d1.shadow.mapSize.set(1024, 1024);
   d1.shadow.camera.left = -9; d1.shadow.camera.right = 9;
   d1.shadow.camera.top = 9; d1.shadow.camera.bottom = -9;
   d1.shadow.camera.near = 1; d1.shadow.camera.far = 40;
-  d1.shadow.bias = -0.0016; d1.shadow.radius = 3;
+  d1.shadow.bias = -0.0012; d1.shadow.radius = 6;
   scene.add(d1);
   var fill = new THREE.DirectionalLight(0x9fc0ff, 0.35); fill.position.set(-6, 5, 7); scene.add(fill);
   var d2 = new THREE.DirectionalLight(0x2dd4bf, 0.55); d2.position.set(-8, 6, -6); scene.add(d2);
@@ -644,7 +644,10 @@ function rigOf(obj) {
   }
   if (r.armL) { r.armL.rotation.z = ARM_DOWN; r.armLBase = ARM_DOWN; }
   if (r.armR) { r.armR.rotation.z = -ARM_DOWN; r.armRBase = -ARM_DOWN; }
-  if (r.fingers) r.fingers.forEach(function (f) { f.rotation.z = (f.name.indexOf('L') > -1 ? -0.55 : 0.55); });
+  if (r.fingers) r.fingers.forEach(function (f) {
+    f.rotation.z = (f.name.indexOf('L') > -1 ? -0.55 : 0.55);
+    if (!/Thumb/i.test(f.name)) f.rotation.x = -0.55;   // الصوابع تتقوس تقفّل على الحاجة
+  });
   return r;
 }
 
