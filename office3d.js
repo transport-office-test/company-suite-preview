@@ -231,7 +231,7 @@ var LOOK = {
   cli: { coat: 0x7a5cc4, hair: 0x4a2f1d, skin: 0xf0c9a4, h: 0.91 },
   ops: { coat: 0x4f9a5e, hair: 0x241a12, skin: 0xd3a077, h: 1.03 },
   sup: { coat: 0xb85c7a, hair: 0x2a1b14, skin: 0xecc39c, h: 0.96 },
-  gm:  { coat: 0x8a6f2f, hair: 0x241a14, skin: 0xecc39c, h: 1.06 }
+  gm:  { coat: 0x8a6f2f, hair: 0x241a14, skin: 0xecc39c, h: 1.14 }
 };
 
 function tintAvatar(obj, member) {
@@ -379,18 +379,23 @@ function build(members) {
   ];
   members.forEach(function (m, i) {
     if (m.id === 'gm') {
-      var plat = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.26, 1.05), mat(0x1b2434, { roughness: 0.85 }));
-      plat.position.set(0, 0.13, -3.5); root.add(plat);
-      var rug = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.03, 1.4), mat(0x2b3552, { roughness: 1 }));
-      rug.position.set(0, 0.27, -3.5); root.add(rug);
-      var gb = badge('gm', m.color); gb.scale.set(0.62, 0.62, 1); gb.position.set(1.32, 1.45, -3.1); root.add(gb);
+      var GMX = 0, GMZ = 3.15, GY = 0.34;
+      var plat = new THREE.Mesh(new THREE.BoxGeometry(2.05, GY, 1.25), mat(0x1b2434, { roughness: 0.85 }));
+      plat.position.set(GMX, GY / 2, GMZ); root.add(plat);
+      var trim = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.05, 1.35), mat(0xb9913f, { roughness: 0.4, metalness: 0.6 }));
+      trim.position.set(GMX, GY + 0.02, GMZ); root.add(trim);
+      var rug = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.03, 1.6), mat(0x2b3552, { roughness: 1 }));
+      rug.position.set(GMX, 0.03, GMZ - 0.05); root.add(rug);
+      var step = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.12, 0.45), mat(0x22304a, { roughness: 0.9 }));
+      step.position.set(GMX, 0.06, GMZ + 0.95); root.add(step);
+      var gb = badge('gm', m.color); gb.scale.set(0.7, 0.7, 1); gb.position.set(GMX + 1.05, GY + 1.25, GMZ - 0.15); root.add(gb);
       var gp = person(m.color, { shirt: '#f4f7fb', tie: true });
-      gp.position.set(0, 0.28, -3.5); gp.rotation.y = 0;
+      gp.position.set(GMX, GY, GMZ); gp.rotation.y = Math.PI;
       gp.userData.memberId = m.id; root.add(gp);
       var glb = label(m.name, 'المديرة العامة', m.color);
-      glb.position.set(0, 3.2, -3.4); root.add(glb);
+      glb.position.set(GMX, 2.45, GMZ + 0.05); root.add(glb);
       pickables.push(gp);
-      people.push({ group: gp, base: 0.28, baseY: 0.28, phase: 0.4, memberId: m.id, label: glb, row: 'back', slot: { x: 0, z: -3.5 }, dz: 0, faceYaw: 0, m: m });
+      people.push({ group: gp, base: GY, baseY: GY, phase: 0.4, memberId: m.id, label: glb, row: 'front', slot: { x: GMX, z: GMZ }, dz: 0, faceYaw: Math.PI, m: m });
       return;
     }
     var s = slots[i] || { x: 0, z: 0 };
