@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=5">
+<link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
 
@@ -35,13 +35,13 @@
 
 <nav class="tabbar" aria-label="التنقل">
   <div class="tabbar-in">
-    <button class="tab is-on" type="button" data-tab="projects">
+    <button class="tab is-on" type="button" data-tab="office">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V9l9-5 9 5v11h-6v-6H9v6H3Z"/></svg>
+      <span>المكتب</span>
+    </button>
+    <button class="tab" type="button" data-tab="projects">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4V4Zm9 0h7v7h-7V4ZM4 13h7v7H4v-7Zm9 0h7v7h-7v-7Z"/></svg>
       <span>المشاريع</span>
-    </button>
-    <button class="tab" type="button" data-tab="team">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z"/></svg>
-      <span>الفريق</span>
     </button>
     <button class="tab" type="button" data-tab="invoices">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l4 4v16l-2.5-1.6L14 22l-2-1.6L10 22l-2.5-1.6L5 22V4a2 2 0 0 1 1-2Z"/></svg>
@@ -66,6 +66,7 @@
 <div id="toastRoot" class="toasts" aria-live="polite"></div>
 <div id="printRoot"></div>
 
-<script src="app.js?v=5"></script>
+<script type="module" src="office3d.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>
