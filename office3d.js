@@ -762,8 +762,11 @@ function updateLabels() {
   for (var i = 0; i < S.people.length; i++) {
     var p = S.people[i], bg = p.body || p.group;
     if (!bg) continue;
-    var ax = (p.slot ? p.slot.x : 0), az2 = (p.slot ? p.slot.z : 0) + (p.gm ? 0.42 : 0.30);
-    _v.set(ax, (p.baseY || 0) + 0.92, az2);
+    var sx0 = (p.slot ? p.slot.x : 0), sz0 = (p.slot ? p.slot.z : 0);
+    var sgn = sx0 >= 0 ? 1 : -1;
+    var ax = sx0 + sgn * (p.gm ? 1.12 : 0.96);
+    var az2 = sz0 + (p.gm ? 0.58 : 0.50);
+    _v.set(ax, (p.baseY || 0) + 0.86, az2);
     if (S.root) S.root.localToWorld(_v); else bg.localToWorld(_v);
     _v.project(S.camera);
     if (_v.z > 1 || _v.z < -1) { if (p.dom) p.dom.style.display = 'none'; continue; }
