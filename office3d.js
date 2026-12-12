@@ -281,6 +281,7 @@ function buildAvatar(gltf, rec, i, root, pickables) {
   if (rec.group && rec.group.parent) rec.group.parent.remove(rec.group);
   rec.body = g;
   rec.avatar = obj;
+  rec.rig = rigOf(obj);
   pickables[i] = g;
   if (!S.avatarDebug) S.avatarDebug = obj;
 }
@@ -395,7 +396,7 @@ function build(members) {
       var glb = label(m.name, 'المديرة العامة', m.color);
       glb.position.set(GMX, 3.7, GMZ + 0.05); root.add(glb);
       pickables.push(gp);
-      people.push({ group: gp, base: GY, baseY: GY, phase: 0.4, memberId: m.id, label: glb, row: 'front', slot: { x: GMX, z: GMZ }, dz: 0, faceYaw: Math.PI, m: m });
+      people.push({ group: gp, base: GY, baseY: GY, phase: 0.4, memberId: m.id, label: glb, row: 'front', slot: { x: GMX, z: GMZ }, dz: 0, faceYaw: Math.PI, gm: true, homeX: GMX, homeZ: GMZ, homeYaw: Math.PI, mode: 'idle', nextWalk: 6, yaw: Math.PI, pi: 0, path: [], m: m });
       return;
     }
     var s = slots[i] || { x: 0, z: 0 };
@@ -413,7 +414,7 @@ function build(members) {
     lb.position.set(s.x, i < 4 ? 2.58 : 2.2, s.z + 0.62);
     root.add(lb);
     pickables.push(p);
-    people.push({ group: p, base: p.position.y, phase: i * 1.3, memberId: m.id, label: lb, row: i < 4 ? 'back' : 'front', slot: s, m: m });
+    people.push({ group: p, base: p.position.y, baseY: 0, phase: i * 1.3, memberId: m.id, label: lb, row: i < 4 ? 'back' : 'front', slot: s, dz: 0.62, homeX: s.x, homeZ: s.z + 0.62, homeYaw: Math.PI, mode: 'idle', nextWalk: 3 + i * 1.6, yaw: Math.PI, pi: 0, path: [], m: m });
   });
 
   [[-5.0, 3.4], [5.0, 3.4], [5.2, -3.6], [-5.2, -3.6]].forEach(function (p) {
@@ -452,13 +453,143 @@ function placeCamera() {
   S.camera.lookAt(t.x, t.y, t.z);
 }
 
+/* ---------- حركة الموظفين في المكتب ---------- */
+var CORR = -0.35;
+var WALK_SPEED = 0.95;
+var WALK_MAX = (window.innerWidth < 560) ? 2 : 3;
+S.walkers = 0;
+S.lastT = 0;
+
+function rigOf(obj) {
+  var r = { legL: null, legR: null, armL: null, armR: null, head: null };
+  obj.traverse(function (o) {
+    if (!o.isBone) return;
+    if (o.name === 'UpperLegL') r.legL = o;
+    else if (o.name === 'UpperLegR') r.legR = o;
+    else if (o.name === 'UpperArmL') r.armL = o;
+    else if (o.name === 'UpperArmR') r.armR = o;
+    else if (o.name === 'Head') r.head = o;
+  });
+  return r;
+}
+
+function easeAngle(a, b, k) {
+  var d = b - a;
+  while (d > Math.PI) d -= Math.PI * 2;
+  while (d < -Math.PI) d += Math.PI * 2;
+  return a + d * k;
+}
+
+function pathTo(from, to, fromFront, toFront) {
+  var pts = [];
+  if (fromFront) { pts.push({ x: 0, z: from.z }); pts.push({ x: 0, z: CORR }); }
+  else { pts.push({ x: from.x, z: CORR }); }
+  if (toFront) {
+    pts.push({ x: 0, z: to.z });
+    pts.push({ x: to.x - 0.95, z: to.z });
+  } else {
+    pts.push({ x: to.x + 0.95, z: CORR });
+    pts.push({ x: to.x + 0.95, z: to.z });
+  }
+  return pts;
+}
+
+function startWalk(p, t) {
+  var pool = S.people.filter(function (q) { return q !== p && !q.gm; });
+  var to = pool[Math.floor(Math.random() * pool.length)];
+  var out = pathTo({ x: p.homeX, z: p.homeZ }, { x: to.homeX, z: to.homeZ }, p.row === 'front', to.row === 'front');
+  var back = out.slice().reverse();
+  back.push({ x: p.homeX, z: p.homeZ });
+  p.path = out; p.backPath = back; p.pi = 0; p.mode = 'walk'; p.phase = 'out';
+  p.talkTo = to; p.counted = true; p.yaw = p.homeYaw;
+  S.walkers++;
+}
+
+function startPace(p, t) {
+  var side = (p.paceDir = -(p.paceDir || 1));
+  p.path = [{ x: p.homeX + 0.62 * side, z: p.homeZ - 0.12 * side }];
+  p.backPath = [{ x: p.homeX, z: p.homeZ }];
+  p.pi = 0; p.mode = 'walk'; p.phase = 'out'; p.talkTo = null; p.counted = false;
+}
+
+function arrive(p, t) {
+  var bg = p.body || p.group;
+  if (p.phase === 'out' && p.talkTo) {
+    p.mode = 'talk';
+    p.talkUntil = t + 3.2 + Math.random() * 3.0;
+    var dx = p.talkTo.homeX - bg.position.x, dz = p.talkTo.homeZ - bg.position.z;
+    p.talkYaw = Math.atan2(-dx, -dz);
+    p.talkTo = null;
+    return;
+  }
+  p.mode = 'idle';
+  bg.position.x = p.homeX; bg.position.z = p.homeZ;
+  p.yaw = p.homeYaw;
+  p.nextWalk = t + 6 + Math.random() * 9;
+  if (p.counted) { p.counted = false; S.walkers = Math.max(0, S.walkers - 1); }
+}
+
+function setLimb(p, legL, legR, armL, armR, k) {
+  var r = p.rig; if (!r) return;
+  if (r.legL) r.legL.rotation.x += (legL - r.legL.rotation.x) * k;
+  if (r.legR) r.legR.rotation.x += (legR - r.legR.rotation.x) * k;
+  if (r.armL) r.armL.rotation.x += (armL - r.armL.rotation.x) * k;
+  if (r.armR) r.armR.rotation.x += (armR - r.armR.rotation.x) * k;
+}
+
+function stepPerson(p, t, dt) {
+  var bg = p.body || p.group;
+  if (!bg) return;
+  var base = p.body ? (p.baseY || 0) : p.base;
+
+  if (p.mode === 'walk') {
+    var wp = p.path[p.pi];
+    if (!wp) { arrive(p, t); }
+    else {
+      var dx = wp.x - bg.position.x, dz = wp.z - bg.position.z;
+      var dist = Math.sqrt(dx * dx + dz * dz);
+      var step = WALK_SPEED * dt * (p.gm ? 0.22 : 1);
+      if (dist <= step || dist < 0.03) {
+        bg.position.x = wp.x; bg.position.z = wp.z;
+        p.pi++;
+        if (p.pi >= p.path.length) arrive(p, t);
+      } else {
+        bg.position.x += (dx / dist) * step;
+        bg.position.z += (dz / dist) * step;
+        p.yaw = easeAngle(p.yaw, Math.atan2(-dx, -dz), Math.min(1, dt * 9));
+      }
+      p.anim = (p.anim || 0) + dt * (p.gm ? 4.6 : 8.2);
+      var sw = Math.sin(p.anim) * (p.gm ? 0.3 : 0.62);
+      setLimb(p, sw, -sw, -sw * 0.55, sw * 0.55, Math.min(1, dt * 14));
+      bg.rotation.y = p.yaw;
+      bg.position.y = base + Math.abs(Math.sin(p.anim)) * 0.035;
+    }
+  } else if (p.mode === 'talk') {
+    setLimb(p, 0, 0, 0, 0, Math.min(1, dt * 6));
+    bg.rotation.y = easeAngle(bg.rotation.y, (p.talkYaw || p.homeYaw) + Math.sin(t * 1.1 + p.phase) * 0.07, Math.min(1, dt * 4));
+    bg.position.y = base + Math.sin(t * 1.7 + p.phase) * 0.012;
+    if (p.rig && p.rig.head) p.rig.head.rotation.y = Math.sin(t * 1.5 + p.phase) * 0.16;
+    if (t > p.talkUntil) { p.path = p.backPath; p.pi = 0; p.mode = 'walk'; p.phase = 'back'; }
+  } else {
+    setLimb(p, 0, 0, 0, 0, Math.min(1, dt * 5));
+    bg.rotation.y = easeAngle(bg.rotation.y, p.homeYaw + Math.sin(t * 0.45 + p.phase) * 0.09, Math.min(1, dt * 2.5));
+    bg.position.y = base + Math.sin(t * 1.4 + p.phase) * 0.02;
+    if (p.rig && p.rig.head) p.rig.head.rotation.y = Math.sin(t * 0.5 + p.phase * 1.7) * 0.3;
+    if (t > p.nextWalk) {
+      if (p.gm) startPace(p, t);
+      else if (S.walkers < WALK_MAX && p.body) startWalk(p, t);
+      else p.nextWalk = t + 2 + Math.random() * 3;
+    }
+  }
+  if (p.label) { p.label.position.x = bg.position.x; p.label.position.z = bg.position.z; }
+}
+
 function tick() {
   S.raf = requestAnimationFrame(tick);
   var t = performance.now() / 1000;
-  S.people.forEach(function (p) {
-    var bg = p.body || p.group;
-    bg.position.y = (p.body ? (p.baseY || 0) : p.base) + Math.sin(t * 1.4 + p.phase) * 0.02;
-  });
+  var dt = S.lastT ? Math.min(0.05, t - S.lastT) : 0.016;
+  S.lastT = t;
+  for (var i = 0; i < S.people.length; i++) stepPerson(S.people[i], t, dt);
   S.renderer.render(S.scene, S.camera);
 }
 
