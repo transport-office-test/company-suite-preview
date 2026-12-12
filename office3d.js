@@ -89,7 +89,8 @@ function label(text, sub, color) {
   x.fillText(sub || '', 256, 154);
   var tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
-  var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+  var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: false }));
+  sp.renderOrder = 20;
   sp.scale.set(2.45, 1.0, 1);
   return sp;
 }
