@@ -417,12 +417,12 @@ function build(members) {
   /* ---- شاشة العرض على الحيطة: إطار + شعار السويدي (رسم متجهي نضيف) + إضاءة خفيفة ---- */
   var scrTex = screenTexture();
   var bezel = new THREE.Mesh(new THREE.BoxGeometry(3.62, 2.12, 0.1), mat(0x0b1420, { roughness: 0.6, metalness: 0.35 }));
-  bezel.position.set(1.4, 3.1, -4.12); root.add(bezel);
+  bezel.position.set(1.4, 3.1, -3.99); root.add(bezel);
   var panel = new THREE.Mesh(new THREE.PlaneGeometry(3.42, 1.92), new THREE.MeshBasicMaterial({ map: scrTex, toneMapped: false }));
-  panel.position.set(1.4, 3.1, -4.06); root.add(panel);
+  panel.position.set(1.4, 3.1, -3.93); root.add(panel);
   var spillTex = glowTexture();
   var spill = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 3.4), new THREE.MeshBasicMaterial({ map: spillTex, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false }));
-  spill.position.set(1.4, 3.1, -4.17); root.add(spill);
+  spill.position.set(1.4, 3.1, -4.04); root.add(spill);
   var scrLight = new THREE.PointLight(0x9fd0ff, 0.55, 7, 2);
   scrLight.position.set(1.4, 3.05, -3.4); root.add(scrLight);
 
