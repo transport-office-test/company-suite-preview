@@ -151,6 +151,7 @@ function person(color, opts) {
 }
 
 var AVATAR_B64 = 'window.__AVATAR_GLB_GZ__';
+var USE_AVATAR = false; // الأفاتار الحقيقي لسه بيتظبط (القعدة والمقاس) — شغّله لما يخلص
 var SHIRTS = { acc: 0xf4f8fd, pm: 0xd9e6f7, con: 0xf7e6d2, cli: 0xe4efe1, ops: 0xe6e2f7, sup: 0xf9e2e8 };
 
 function tintAvatar(obj, member) {
@@ -370,7 +371,7 @@ function build(members) {
   var wire = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.1, 6), mat(0x2a3546));
   wire.position.set(0, 4.4, 0); root.add(wire);
 
-  loadAvatars(people, root, pickables);
+  if (USE_AVATAR) loadAvatars(people, root, pickables);
   return { scene: scene, pickables: pickables, people: people, root: root };
 }
 
