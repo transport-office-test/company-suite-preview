@@ -380,6 +380,12 @@ main{padding-top:16px;padding-bottom:120px}
 .chat-input{display:flex;gap:8px;align-items:center;padding-top:6px;border-top:1px solid var(--line)}
 .chat-input input{flex:1;padding:11px 13px;border-radius:13px;background:rgba(255,255,255,.06);border:1px solid var(--line2);outline:none;font-size:13.5px}
 
+/* ---------- المكتب 3D ---------- */
+.office-wrap{position:relative;border-radius:20px;overflow:hidden;height:58vh;min-height:340px;border:1px solid var(--line2);background:#0a1220;box-shadow:var(--shadow)}
+.office-canvas{position:absolute;inset:0}
+.office-hint{position:absolute;inset-inline:10px;bottom:9px;font-size:10.5px;color:#c7d5e6;background:rgba(8,16,28,.72);border:1px solid var(--line);border-radius:99px;padding:5px 10px;text-align:center;backdrop-filter:blur(6px)}
+.office-load{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:12.5px}
+
 /* ---------- الطباعة ---------- */
 #printRoot{display:none}
 @media print{
