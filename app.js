@@ -219,6 +219,20 @@
       lines.push('الأرقام (آخر رقم موثّق بتاريخه): ' + G.numbers.join(' · '));
       return lines.join('\n');
     }
+    if (has(['متأخر', 'ورا', 'متأخرين', 'أكتر واحد', 'مين ورا', 'مين متأخر'])) {
+      var ord = [['con', 'طارق'], ['ops', 'كريم'], ['acc', 'محمود'], ['sup', 'هدى'], ['pm', 'سلمى'], ['cli', 'نهى']];
+      var rows = [];
+      ord.forEach(function (q) {
+        var S5 = SYSTEMS[q[0]];
+        var n = (S5 && S5.wait) ? S5.wait.length : 0;
+        rows.push({ who: q[1], title: S5 ? S5.title : '', n: n, first: n ? S5.wait[0] : 'مفيش بند مفتوح موثّق' });
+      });
+      rows.sort(function (a, b) { return b.n - a.n; });
+      var out = ['اللي ورا، من الأكتر لللي مالوش حاجة واقفة:'];
+      rows.forEach(function (r) { out.push('• ' + r.who + ' (' + r.title + ') — ' + r.n + ' بند: ' + r.first); });
+      out.push('الأرقام دي من ملفاتهم اللي كتبوها، مش قراءة لايف من أنظمتهم.');
+      return out.join('\n');
+    }
     var sub = null;
     if (has(['الخطوط', 'خطوط السير', 'المسجلين', 'الركوب'])) sub = ['ops', 'كريم'];
     else if (has(['طلبات النقل', 'النقل', 'البوابات', 'البوابة', 'رئيس الأمن'])) sub = ['cli', 'نهى'];
