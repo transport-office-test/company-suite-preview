@@ -345,6 +345,52 @@ function chair() {
   return g;
 }
 
+/* شاشة العرض: شعار السويدي مرسوم على كانفس بدقة عالية — نضيف في أي زووم */
+function screenTexture() {
+  var c = document.createElement('canvas');
+  c.width = 1280; c.height = 720;
+  var g = c.getContext('2d');
+  var bg = g.createLinearGradient(0, 0, 0, c.height);
+  bg.addColorStop(0, '#10233b'); bg.addColorStop(0.55, '#0c1a2d'); bg.addColorStop(1, '#0a1424');
+  g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height);
+  var gl = g.createRadialGradient(c.width / 2, c.height * 0.42, 40, c.width / 2, c.height * 0.42, c.width * 0.62);
+  gl.addColorStop(0, 'rgba(120,180,255,0.20)'); gl.addColorStop(1, 'rgba(120,180,255,0)');
+  g.fillStyle = gl; g.fillRect(0, 0, c.width, c.height);
+  // شريط علوي رفيع بلون العلامة
+  g.fillStyle = '#c8102e'; g.fillRect(0, 0, c.width, 10);
+  // الشعار: مربع أحمر + الاسم اللاتيني + العربي
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = '#ffffff';
+  g.font = '700 128px Arial, Helvetica, sans-serif';
+  if ('letterSpacing' in g) g.letterSpacing = '14px';
+  g.fillText('ELSEWEDY', c.width / 2, c.height * 0.40);
+  if ('letterSpacing' in g) g.letterSpacing = '0px';
+  g.fillStyle = '#e6eefb';
+  g.font = '700 92px "Segoe UI", Tahoma, Arial, sans-serif';
+  g.fillText('السويدي', c.width / 2, c.height * 0.60);
+  // خط فاصل + سطر صغير
+  g.fillStyle = 'rgba(200,16,46,0.9)'; g.fillRect(c.width / 2 - 120, c.height * 0.705, 240, 5);
+  g.fillStyle = 'rgba(214,228,245,0.72)';
+  g.font = '500 38px "Segoe UI", Tahoma, Arial, sans-serif';
+  g.fillText('مكتب مسار — نقل وحركة وأنظمة', c.width / 2, c.height * 0.80);
+  var tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+function glowTexture() {
+  var c = document.createElement('canvas');
+  c.width = 256; c.height = 256;
+  var g = c.getContext('2d');
+  var rg = g.createRadialGradient(128, 128, 10, 128, 128, 126);
+  rg.addColorStop(0, 'rgba(150,200,255,0.55)');
+  rg.addColorStop(0.45, 'rgba(120,175,255,0.18)');
+  rg.addColorStop(1, 'rgba(120,175,255,0)');
+  g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+  return new THREE.CanvasTexture(c);
+}
+
 function build(members) {
   var scene = new THREE.Scene();
   scene.background = new THREE.Color(0x0a1220);
@@ -368,10 +414,17 @@ function build(members) {
   var side = new THREE.Mesh(new THREE.BoxGeometry(0.3, 5, 8.6), wallMat);
   side.position.set(5.6, 2.5, 0); root.add(side);
 
-  var win = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.9), new THREE.MeshBasicMaterial({ color: 0x2b5f8f }));
-  win.position.set(1.4, 3.1, -4.03); root.add(win);
-  var winFrame = new THREE.Mesh(new THREE.BoxGeometry(3.6, 2.1, 0.08), mat(0x0e1726));
-  winFrame.position.set(1.4, 3.1, -4.1); root.add(winFrame);
+  /* ---- شاشة العرض على الحيطة: إطار + شعار السويدي (رسم متجهي نضيف) + إضاءة خفيفة ---- */
+  var scrTex = screenTexture();
+  var bezel = new THREE.Mesh(new THREE.BoxGeometry(3.62, 2.12, 0.1), mat(0x0b1420, { roughness: 0.6, metalness: 0.35 }));
+  bezel.position.set(1.4, 3.1, -4.12); root.add(bezel);
+  var panel = new THREE.Mesh(new THREE.PlaneGeometry(3.42, 1.92), new THREE.MeshBasicMaterial({ map: scrTex, toneMapped: false }));
+  panel.position.set(1.4, 3.1, -4.06); root.add(panel);
+  var spillTex = glowTexture();
+  var spill = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 3.4), new THREE.MeshBasicMaterial({ map: spillTex, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false }));
+  spill.position.set(1.4, 3.1, -4.17); root.add(spill);
+  var scrLight = new THREE.PointLight(0x9fd0ff, 0.55, 7, 2);
+  scrLight.position.set(1.4, 3.05, -3.4); root.add(scrLight);
 
   var pickables = [], people = [];
   var slots = [
