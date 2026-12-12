@@ -183,6 +183,8 @@ function seatAvatar(obj) {
   rot('LowerArm.L', -0.55); rot('LowerArm.R', -0.55);
 }
 
+function normName(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
+
 function boneOf(obj, name) {
   var want = normName(name), b = null;
   obj.traverse(function (o) { if (!b && (o.isBone || o.type === 'Bone') && normName(o.name) === want) b = o; });
