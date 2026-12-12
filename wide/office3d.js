@@ -482,7 +482,7 @@ function build(members) {
   // إضاءة دافئة خفيفة فوق نص الغرفة: بترفع الإحساس وتفصل الأشخاص عن الأرض
   var warm = new THREE.PointLight(0xffe6c4, 0.45, 12, 2); warm.position.set(0.5, 4.6, 1.2); scene.add(warm);
 
-  var root = new THREE.Group(); root.rotation.y = Math.PI / 2; scene.add(root);
+  var root = new THREE.Group(); root.rotation.y = 3.66; scene.add(root);
 
   var floor = new THREE.Mesh(new THREE.BoxGeometry(15.0, 0.3, 10.0), mat(0x17233a, { roughness: 0.95 }));
   floor.position.y = -0.15; root.add(floor);
@@ -510,8 +510,8 @@ function build(members) {
 
   var pickables = [], people = [];
   var slots = [
-    { x: -6.0, z: -2.5 }, { x: -4.0, z: -2.5 }, { x: -2.0, z: -2.5 },
-    { x: 2.0, z: -2.5 }, { x: 4.0, z: -2.5 }, { x: 6.0, z: -2.5 }
+    { x: -6.45, z: -2.5 }, { x: -4.30, z: -2.5 }, { x: -2.15, z: -2.5 },
+    { x: 2.15, z: -2.5 }, { x: 4.30, z: -2.5 }, { x: 6.45, z: -2.5 }
   ];
   members.forEach(function (m, i) {
     if (m.id === 'gm') {
@@ -534,7 +534,7 @@ function build(members) {
       return;
     }
     var s = slots[i] || { x: 0, z: 0 };
-    var d = desk(m.color); d.position.set(s.x, 0, s.z); root.add(d);
+    var d = desk(m.color); d.position.set(s.x, 0, s.z); d.scale.setScalar(0.94); root.add(d);
     var shD = contactShadow(2.5, 1.6); shD.position.set(s.x, 0.015, s.z); root.add(shD);
     var np = namePlate(m.name, m.role);
     np.position.set(s.x + 0.80, 0.90, s.z + 0.34);
