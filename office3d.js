@@ -244,7 +244,7 @@ function fitCamera() {
   if (!S.camera || !S.el) return;
   var s = sizeOf(S.el);
   var aspect = s.w / s.h;
-  var halfW = 6.1, halfH = halfW / aspect;
+  var halfW = 4.75, halfH = halfW / aspect;
   S.camera.left = -halfW; S.camera.right = halfW;
   S.camera.top = halfH; S.camera.bottom = -halfH;
   S.camera.updateProjectionMatrix();
@@ -254,7 +254,7 @@ function fitCamera() {
 function placeCamera() {
   var r = 17, y = 17;
   S.camera.position.set(Math.sin(S.az) * r, y, Math.cos(S.az) * r);
-  S.camera.lookAt(0, 1.35, 0.15);
+  S.camera.lookAt(0, 1.25, 0.1);
 }
 
 function tick() {
