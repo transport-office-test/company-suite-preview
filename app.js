@@ -1509,6 +1509,7 @@
   });
 
   /* ---------- التشغيل ---------- */
+  window.__team = teamAnswer;
   load();
   if (!state.ui.tab) state.ui.tab = 'office';
   render();
