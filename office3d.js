@@ -138,10 +138,10 @@ function person(color, opts) {
 
   // ---- شعر ----
   var hairM = mat(hairCol, { roughness: 0.95 });
-  var hair = new THREE.Mesh(new THREE.SphereGeometry(0.134, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.36), hairM);
-  hair.position.set(0, 1.372, 0.004); hair.scale.set(0.96, 1.05, 1); g.add(hair);
-  var hairBack = new THREE.Mesh(new THREE.SphereGeometry(0.112, 18, 14), hairM);
-  hairBack.position.set(0, 1.345, 0.05); hairBack.scale.set(1.02, 0.95, 0.9); g.add(hairBack);
+  var hair = new THREE.Mesh(new THREE.SphereGeometry(0.146, 32, 20, 0, Math.PI * 2, 0, Math.PI * 0.36), hairM);
+  hair.position.set(0, 1.374, 0.004); hair.scale.set(0.97, 1.03, 1); g.add(hair);
+  var hairBack = new THREE.Mesh(new THREE.SphereGeometry(0.122, 22, 16), hairM);
+  hairBack.position.set(0, 1.345, 0.045); hairBack.scale.set(1.0, 0.95, 0.92); g.add(hairBack);
 
   var shadow = new THREE.Mesh(new THREE.CircleGeometry(0.4, 20), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.22 }));
   shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.012; g.add(shadow);
