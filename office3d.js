@@ -393,7 +393,7 @@ function build(members) {
       gp.position.set(GMX, GY, GMZ); gp.rotation.y = Math.PI;
       gp.userData.memberId = m.id; root.add(gp);
       var glb = label(m.name, 'المديرة العامة', m.color);
-      glb.position.set(GMX, 3.02, GMZ + 0.05); root.add(glb);
+      glb.position.set(GMX, 3.7, GMZ + 0.05); root.add(glb);
       pickables.push(gp);
       people.push({ group: gp, base: GY, baseY: GY, phase: 0.4, memberId: m.id, label: glb, row: 'front', slot: { x: GMX, z: GMZ }, dz: 0, faceYaw: Math.PI, m: m });
       return;
