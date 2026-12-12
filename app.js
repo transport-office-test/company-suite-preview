@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var KEY = 'masaar_office_v2';
+  var KEY = 'masaar_office_v3';
   var state = { tab: 'office', chats: {}, typing: null };
 
   var TEAM = [
@@ -305,7 +305,7 @@
   function thread(id) {
     if (!state.chats[id]) {
       var m = teamById(id);
-      state.chats[id] = [{ who: 'agent', text: 'أهلاً. أنا ' + m.name + '، ' + m.role + '. ' + m.about + '. اسألني أي حاجة.', ts: Date.now() }];
+      state.chats[id] = [{ who: 'agent', text: chatLogic(id, 'السلام'), ts: Date.now() }];
     }
     return state.chats[id];
   }
