@@ -323,14 +323,14 @@ function namePlate(name, role) {
   g.fillStyle = grad; g.fill();
   g.strokeStyle = 'rgba(45,212,191,0.55)'; g.lineWidth = 4; g.stroke();
   g.textAlign = 'center'; g.direction = 'rtl';
-  g.fillStyle = '#eef5ff'; g.font = '600 54px "Segoe UI", Tahoma, Arial, sans-serif';
+  g.fillStyle = '#eef5ff'; g.font = '700 62px "Segoe UI", Tahoma, Arial, sans-serif';
   g.fillText(name, 256, 82);
-  g.fillStyle = '#8fa8c4'; g.font = '400 32px "Segoe UI", Tahoma, Arial, sans-serif';
+  g.fillStyle = '#8fa8c4'; g.font = '500 36px "Segoe UI", Tahoma, Arial, sans-serif';
   g.fillText(role || '', 256, 136);
   var tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
-  var m = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.316), new THREE.MeshBasicMaterial({ map: tex, transparent: true }));
+  var m = new THREE.Mesh(new THREE.PlaneGeometry(1.02, 0.35), new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide, depthWrite: false }));
   return m;
 }
 
@@ -485,8 +485,9 @@ function build(members) {
       var step = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.12, 0.45), mat(0x22304a, { roughness: 0.9 }));
       step.position.set(GMX, 0.06, GMZ + 0.95); root.add(step);
       var gnp = namePlate(m.name, m.role);
-      gnp.position.set(GMX + 0.62, GY + 0.42, GMZ + 0.5);
-      gnp.rotation.set(-0.22, 0, 0);
+      gnp.position.set(GMX + 1.08, GY + 0.5, GMZ + 0.42);
+      gnp.rotation.set(-0.16, 0, 0);
+      gnp.renderOrder = 5;
       root.add(gnp);
       var gb = badge('gm', m.color); gb.scale.set(0.7, 0.7, 1); gb.position.set(GMX + 1.05, GY + 1.25, GMZ - 0.15); root.add(gb);
       var gp = person(m.color, { shirt: '#f4f7fb', tie: true });
@@ -500,8 +501,9 @@ function build(members) {
     var s = slots[i] || { x: 0, z: 0 };
     var d = desk(m.color); d.position.set(s.x, 0, s.z); root.add(d);
     var np = namePlate(m.name, m.role);
-    np.position.set(s.x + 0.46, 0.92, s.z + 0.34);
-    np.rotation.set(-0.22, 0, 0);
+    np.position.set(s.x + 1.02, 0.92, s.z + 0.40);
+    np.rotation.set(-0.16, 0, 0);
+    np.renderOrder = 5;
     root.add(np);
     np.userData.plateFor = m.id;
     var bd = badge(m.id, m.color);
