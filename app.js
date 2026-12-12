@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var KEY = 'instinct_company_suite_v1';
+  var KEY = 'instinct_company_suite_v2';
   var state = null;
 
   /* ---------- أدوات ---------- */
@@ -173,7 +173,14 @@
   function load() {
     try {
       var raw = localStorage.getItem(KEY);
-      if (raw) { state = JSON.parse(raw); if (!state.ui) state.ui = { tab: 'dash' }; return; }
+      if (raw) {
+        state = JSON.parse(raw);
+        if (!state.ui) state.ui = { tab: 'office' };
+        if (!state.projects) throw new Error('old data');
+        var okTabs = ['office', 'projects', 'team', 'invoices', 'contracts', 'clients'];
+        if (okTabs.indexOf(state.ui.tab) < 0) state.ui.tab = 'office';
+        return;
+      }
     } catch (e) {}
     state = seed(); save();
   }
