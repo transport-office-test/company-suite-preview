@@ -892,6 +892,25 @@ window.Office3D = {
   align: function () { var n = 0; S.people.forEach(function (p) { if (p.avatar) n++; }); return n; },
   walkNow: function (n) { var k = 0; S.people.forEach(function (p) { if (k < (n || 2) && !p.gm && p.mode === 'idle' && p.body) { startWalk(p, performance.now() / 1000); k++; } }); return k; },
   bones: function () { if (!S.avatarDebug) return []; var out = []; S.avatarDebug.traverse(function (o) { if (o.isBone) out.push(o.name); }); return out; },
+  rigTest: function (id, zl, zr) {
+    var p = null;
+    S.people.forEach(function (q) { if (q.m.id === id) p = q; });
+    if (!p || !p.rig) return 'no-rig';
+    if (typeof zl === 'number' && p.rig.armL) { p.rig.armL.rotation.z = zl; p.rig.armLBase = zl; }
+    if (typeof zr === 'number' && p.rig.armR) { p.rig.armR.rotation.z = zr; p.rig.armRBase = zr; }
+    return 'ok';
+  },
+  rigInfo: function (id) {
+    var p = null;
+    S.people.forEach(function (q) { if (q.m.id === id) p = q; });
+    if (!p) return 'no-person';
+    var r = p.rig || {};
+    return JSON.stringify({
+      armL: r.armL ? r.armL.name : null, armR: r.armR ? r.armR.name : null,
+      zl: r.armL ? r.armL.rotation.z : null, zr: r.armR ? r.armR.rotation.z : null,
+      xl: r.armL ? r.armL.rotation.x : null, xr: r.armR ? r.armR.rotation.x : null
+    });
+  },
   bone: function (n, x, z) { if (!S.avatarDebug) return false; var b = null; S.avatarDebug.traverse(function (o) { if (o.isBone && o.name === n) b = o; }); if (!b) return false; if (typeof x === 'number') b.rotation.x = x; if (typeof z === 'number') b.rotation.z = z; return true; },
   reset: function () { S.az = 0.72; S.locked = false; S.camTarget = null; S.labelsHidden = false; fitCamera(); placeCamera(); },
   unmount: function () {
