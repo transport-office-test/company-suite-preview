@@ -597,7 +597,7 @@ function fitCamera() {
     cx = (minX + maxX) / 2; cy = (minY + maxY) / 2;
     var rw = (maxX - minX) / 2, rh = (maxY - minY) / 2;
     var need = Math.max(rh, rw / aspect);   // مفيش قص لأي جزء من المكتب
-    if (need > halfH) halfH = need;
+    halfH = Math.max(2.2, need / 0.9);      // المكتب يملا ~90% من المحور الأضيق
     halfW = halfH * aspect;
   }
   S.camera.left = cx - halfW; S.camera.right = cx + halfW;
