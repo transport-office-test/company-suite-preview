@@ -7,28 +7,91 @@ var S = { renderer: null, scene: null, camera: null, raf: 0, root: null, pickabl
 
 function mat(color, opts) { return new THREE.MeshStandardMaterial(Object.assign({ color: color, roughness: 0.72, metalness: 0.05 }, opts || {})); }
 
+function roundRect(x, a, b, w, h, r) {
+  x.beginPath();
+  x.moveTo(a + r, b); x.lineTo(a + w - r, b); x.quadraticCurveTo(a + w, b, a + w, b + r);
+  x.lineTo(a + w, b + h - r); x.quadraticCurveTo(a + w, b + h, a + w - r, b + h);
+  x.lineTo(a + r, b + h); x.quadraticCurveTo(a, b + h, a, b + h - r);
+  x.lineTo(a, b + r); x.quadraticCurveTo(a, b, a + r, b);
+  x.closePath();
+}
+
+/* شارة كل تخصص — مرسومة بالكود على canvas، بدون أي أصول خارجية */
+function badge(kind, color) {
+  var c = document.createElement('canvas');
+  c.width = 256; c.height = 256;
+  var x = c.getContext('2d');
+  x.clearRect(0, 0, 256, 256);
+  x.fillStyle = 'rgba(9,16,27,.93)';
+  roundRect(x, 14, 14, 228, 228, 56); x.fill();
+  x.strokeStyle = color; x.lineWidth = 9; roundRect(x, 14, 14, 228, 228, 56); x.stroke();
+  x.strokeStyle = color; x.fillStyle = color;
+  x.lineWidth = 11; x.lineCap = 'round'; x.lineJoin = 'round';
+  if (kind === 'acc') {              // محاسب: آلة حاسبة
+    roundRect(x, 74, 58, 108, 140, 16); x.stroke();
+    x.fillRect(90, 74, 76, 20);
+    for (var r0 = 0; r0 < 3; r0++) for (var c0 = 0; c0 < 3; c0++) {
+      roundRect(x, 90 + c0 * 28, 110 + r0 * 28, 18, 18, 4); x.fill();
+    }
+  } else if (kind === 'pm') {        // مشاريع: مهام على خط زمني
+    [0, 1, 2].forEach(function (i) {
+      var w = [104, 132, 78][i], ox = [58, 74, 62][i];
+      roundRect(x, ox, 68 + i * 44, w, 26, 13); x.fill();
+    });
+  } else if (kind === 'con') {       // عقود: ورقة بخاتم
+    roundRect(x, 70, 52, 104, 152, 14); x.stroke();
+    [0, 1, 2].forEach(function (i) { x.beginPath(); x.moveTo(92, 92 + i * 26); x.lineTo(152, 92 + i * 26); x.stroke(); });
+    x.beginPath(); x.arc(150, 168, 22, 0, Math.PI * 2); x.fill();
+  } else if (kind === 'cli') {       // عملاء: شخصان
+    x.beginPath(); x.arc(104, 92, 26, 0, Math.PI * 2); x.fill();
+    x.beginPath(); x.arc(104, 168, 46, Math.PI, Math.PI * 2); x.fill();
+    x.beginPath(); x.arc(166, 110, 19, 0, Math.PI * 2); x.fill();
+    x.beginPath(); x.arc(166, 172, 34, Math.PI, Math.PI * 2); x.fill();
+  } else if (kind === 'ops') {       // تشغيل: ترس
+    x.beginPath(); x.arc(128, 128, 42, 0, Math.PI * 2); x.stroke();
+    for (var i = 0; i < 8; i++) {
+      var a = i * Math.PI / 4;
+      x.beginPath();
+      x.moveTo(128 + Math.cos(a) * 56, 128 + Math.sin(a) * 56);
+      x.lineTo(128 + Math.cos(a) * 80, 128 + Math.sin(a) * 80);
+      x.stroke();
+    }
+    x.beginPath(); x.arc(128, 128, 12, 0, Math.PI * 2); x.fill();
+  } else {                            // دعم فني: هيدسيت
+    x.beginPath(); x.arc(128, 122, 58, Math.PI, Math.PI * 2); x.stroke();
+    roundRect(x, 52, 112, 26, 56, 12); x.fill();
+    roundRect(x, 178, 112, 26, 56, 12); x.fill();
+    x.beginPath(); x.moveTo(196, 172); x.quadraticCurveTo(196, 196, 150, 196); x.stroke();
+  }
+  var tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+  sp.scale.set(0.34, 0.34, 1);
+  return sp;
+}
+
 function label(text, sub) {
   var c = document.createElement('canvas');
   c.width = 512; c.height = 160;
   var x = c.getContext('2d');
   x.clearRect(0, 0, 512, 160);
-  x.fillStyle = 'rgba(8,16,28,.82)';
+  x.fillStyle = 'rgba(8,16,28,.86)';
   x.beginPath();
-  var r = 34;
-  x.moveTo(r, 6); x.lineTo(512 - r, 6); x.quadraticCurveTo(506, 6, 506, 6 + r);
-  x.lineTo(506, 124 - r); x.quadraticCurveTo(506, 124, 512 - r, 124);
-  x.lineTo(r, 124); x.quadraticCurveTo(6, 124, 6, 124 - r);
-  x.lineTo(6, 6 + r); x.quadraticCurveTo(6, 6, r, 6);
+  var r = 30;
+  x.moveTo(r, 8); x.lineTo(512 - r, 8); x.quadraticCurveTo(504, 8, 504, 8 + r);
+  x.lineTo(504, 152 - r); x.quadraticCurveTo(504, 152, 512 - r, 152);
+  x.lineTo(r, 152); x.quadraticCurveTo(8, 152, 8, 152 - r);
+  x.lineTo(8, 8 + r); x.quadraticCurveTo(8, 8, r, 8);
   x.closePath(); x.fill();
   x.direction = 'rtl'; x.textAlign = 'center';
-  x.fillStyle = '#eaf1f8'; x.font = '600 58px "IBM Plex Sans Arabic", system-ui, sans-serif';
-  x.fillText(text, 256, 66);
-  x.fillStyle = '#c3d2e4'; x.font = '400 38px "IBM Plex Sans Arabic", system-ui, sans-serif';
-  x.fillText(sub, 256, 116);
+  x.fillStyle = '#eef4fb'; x.font = '600 64px "IBM Plex Sans Arabic", system-ui, sans-serif';
+  x.fillText(text, 256, 82);
+  x.fillStyle = '#bccfe3'; x.font = '400 40px "IBM Plex Sans Arabic", system-ui, sans-serif';
+  x.fillText(sub, 256, 136);
   var tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
-  sp.scale.set(2.9, 0.9, 1);
+  sp.scale.set(1.95, 0.61, 1);
   return sp;
 }
 
@@ -151,17 +214,33 @@ function person(color, opts) {
 }
 
 var USE_AVATAR = true; // أفاتار إنساني حقيقي (Quaternius - CC0) — واقف ورا مكتبه
-var SHIRTS = { acc: 0xf4f8fd, pm: 0xd9e6f7, con: 0xf7e6d2, cli: 0xe4efe1, ops: 0xe6e2f7, sup: 0xf9e2e8 };
+
+/* فرق بسيط بين كل موظف: لون الجاكيت، الشعر، البشرة، والطول */
+var LOOK = {
+  acc: { coat: 0x2f7a6a, hair: 0x2b2118, skin: 0xd7a87e, h: 1.00 },
+  pm:  { coat: 0x3f6fc4, hair: 0x17171c, skin: 0xe8bd97, h: 0.94 },
+  con: { coat: 0xb07a3a, hair: 0x3b2a1c, skin: 0xcf9d72, h: 1.05 },
+  cli: { coat: 0x7a5cc4, hair: 0x4a2f1d, skin: 0xf0c9a4, h: 0.91 },
+  ops: { coat: 0x4f9a5e, hair: 0x241a12, skin: 0xd3a077, h: 1.03 },
+  sup: { coat: 0xb85c7a, hair: 0x2a1b14, skin: 0xecc39c, h: 0.96 }
+};
 
 function tintAvatar(obj, member) {
-  var shirt = new THREE.Color(SHIRTS[member.id] || 0xf4f8fd);
+  var L = LOOK[member.id] || LOOK.acc;
   obj.traverse(function (o) {
     if (!o.isMesh) return;
+    var nm = String(o.name || '');
     function fix(m) {
       var c = m.clone();
-      if (c.name === 'White') { c.color = shirt; }
-      else if (c.name === 'Suit' || c.name === 'Black') { c.color = new THREE.Color(0x2b3a52); }
-      else if (c.name === 'Tie') { c.color = new THREE.Color(member.id === 'acc' ? 0x1d3557 : 0x33425c); }
+      if (nm.indexOf('Suit_Legs') === 0) c.color = new THREE.Color(0x22304a);       // بنطلون
+      else if (nm.indexOf('Suit_Feet') === 0) c.color = new THREE.Color(0x14171d);  // جزمة
+      else if (nm.indexOf('Suit_Body_1') === 0) c.color = new THREE.Color(L.coat);  // جاكيت بلون الموظف
+      else if (nm.indexOf('Suit_Body_2') === 0) c.color = new THREE.Color(0xf3f7fc); // قميص أبيض
+      else if (nm.indexOf('Suit_Body_3') === 0) c.color = new THREE.Color(member.id === 'acc' ? 0x1d3557 : 0x263445); // كرافتة
+      else if (nm.indexOf('Suit_Body_4') === 0) c.color = new THREE.Color(L.skin);
+      else if (nm.indexOf('Suit_Head_1') === 0) c.color = new THREE.Color(L.skin);
+      else if (nm.indexOf('Suit_Head_2') === 0) c.color = new THREE.Color(L.hair);
+      else if (nm.indexOf('Suit_Head_3') === 0) c.color = new THREE.Color(L.hair);
       return c;
     }
     o.material = Array.isArray(o.material) ? o.material.map(fix) : fix(o.material);
@@ -181,6 +260,8 @@ function avatarBuffer() {
 function buildAvatar(gltf, rec, i, root, pickables) {
   var obj = skClone(gltf.scene);
   obj.rotation.y = Math.PI; // يواجه المكتب
+  var L = LOOK[rec.m.id] || LOOK.acc;
+  obj.scale.setScalar(L.h || 1);
   tintAvatar(obj, rec.m);
   var g = new THREE.Group();
   g.position.set(rec.slot.x, 0, rec.slot.z + 0.62);
@@ -209,7 +290,7 @@ function loadAvatars(people, root, pickables) {
   }).catch(function (e) { window.__avatarErr = 'data: ' + (e && e.message ? e.message : e); });
 }
 
-function desk() {
+function desk(screenColor) {
   var g = new THREE.Group();
   var top = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.09, 1.0), mat(0xd9e2ec, { roughness: 0.5 }));
   top.position.y = 0.74; g.add(top);
@@ -220,7 +301,7 @@ function desk() {
   });
   var monitor = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.48, 0.05), mat(0x141c2b));
   monitor.position.set(0, 1.06, -0.24); monitor.rotation.x = -0.1; g.add(monitor);
-  var screen = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.4), new THREE.MeshBasicMaterial({ color: 0x2dd4bf }));
+  var screen = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.4), new THREE.MeshBasicMaterial({ color: (screenColor || 0x2dd4bf) }));
   screen.position.set(0, 1.06, -0.21); screen.rotation.x = -0.1; g.add(screen);
   var stand = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.06, 0.18, 8), mat(0x2a3546));
   stand.position.set(0, 0.83, -0.24); g.add(stand);
@@ -289,7 +370,10 @@ function build(members) {
   ];
   members.forEach(function (m, i) {
     var s = slots[i] || { x: 0, z: 0 };
-    var d = desk(); d.position.set(s.x, 0, s.z); root.add(d);
+    var d = desk(m.color); d.position.set(s.x, 0, s.z); root.add(d);
+    var bd = badge(m.id, m.color);
+    bd.position.set(s.x + 0.74, 0.96, s.z + 0.32);
+    root.add(bd);
     var ch = chair(); ch.position.set(s.x, 0, s.z + 0.92); root.add(ch);
     var p = person(m.color || '#2dd4bf', { shirt: m.id === 'acc' ? '#f4f7fb' : m.color, tie: m.id === 'acc' });
     p.position.set(s.x, 0, s.z + 0.72);
@@ -297,7 +381,7 @@ function build(members) {
     p.userData.memberId = m.id;
     root.add(p);
     var lb = label(m.name, m.role);
-    lb.position.set(s.x, 2.5, s.z + 0.6);
+    lb.position.set(s.x, 2.32, s.z + 0.62);
     root.add(lb);
     pickables.push(p);
     people.push({ group: p, base: p.position.y, phase: i * 1.3, memberId: m.id, label: lb, row: i < 4 ? 'back' : 'front', slot: s, m: m });
