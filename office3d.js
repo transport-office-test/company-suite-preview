@@ -517,10 +517,10 @@ function rigOf(obj) {
   var r = { legL: null, legR: null, armL: null, armR: null, head: null };
   obj.traverse(function (o) {
     if (!o.isBone) return;
-    if (o.name === 'UpperLegL') r.legL = o;
-    else if (o.name === 'UpperLegR') r.legR = o;
-    else if (o.name === 'UpperArmL') r.armL = o;
-    else if (o.name === 'UpperArmR') r.armR = o;
+    if (/^UpperLeg[._]?L$/i.test(o.name)) r.legL = o;
+    else if (/^UpperLeg[._]?R$/i.test(o.name)) r.legR = o;
+    else if (/^(UpperArm|Arm|Shoulder|UpperArm_)[._]?L$/i.test(o.name)) { if (!r.armL) r.armL = o; }
+    else if (/^(UpperArm|Arm|Shoulder|UpperArm_)[._]?R$/i.test(o.name)) { if (!r.armR) r.armR = o; }
     else if (o.name === 'Head') r.head = o;
     else if (o.name === 'WristR') r.wrist = o;
     else if (/^(Index|Middle|Ring|Pinky|Thumb)[123][LR]$/.test(o.name)) { r.fingers = r.fingers || []; r.fingers.push(o); }
@@ -587,6 +587,18 @@ function arrive(p, t) {
   if (p.counted) { p.counted = false; S.walkers = Math.max(0, S.walkers - 1); }
 }
 
+function holdArms(p, az, k) {
+  var r = p.rig; if (!r) return;
+  if (r.armL) {
+    var zl = (r.armLBase === undefined ? ARM_DOWN : r.armLBase) - (az || 0);
+    r.armL.rotation.z += (zl - r.armL.rotation.z) * k;
+  }
+  if (r.armR) {
+    var zr = (r.armRBase === undefined ? -ARM_DOWN : r.armRBase) + (az || 0) * 0.35;
+    r.armR.rotation.z += (zr - r.armR.rotation.z) * k;
+  }
+}
+
 function setLimb(p, legL, legR, armL, armR, k) {
   var r = p.rig; if (!r) return;
   if (r.legL) r.legL.rotation.x += (legL - r.legL.rotation.x) * k;
@@ -619,11 +631,13 @@ function stepPerson(p, t, dt) {
       p.anim = (p.anim || 0) + dt * (p.gm ? 4.6 : 8.2);
       var sw = Math.sin(p.anim) * (p.gm ? 0.3 : 0.62);
       setLimb(p, sw, -sw, -sw * 0.55, sw * 0.55, Math.min(1, dt * 14));
+      holdArms(p, 0, Math.min(1, dt * 10));
       bg.rotation.y = p.yaw;
       bg.position.y = base + Math.abs(Math.sin(p.anim)) * 0.035;
     }
   } else if (p.mode === 'talk') {
     setLimb(p, 0, 0, 0, 0, Math.min(1, dt * 6));
+    holdArms(p, 0, Math.min(1, dt * 6));
     bg.rotation.y = easeAngle(bg.rotation.y, (p.talkYaw || p.homeYaw) + Math.sin(t * 1.1 + p.phase) * 0.07, Math.min(1, dt * 4));
     bg.position.y = base + Math.sin(t * 1.7 + p.phase) * 0.012;
     if (p.rig && p.rig.head) p.rig.head.rotation.y = Math.sin(t * 1.5 + p.phase) * 0.16;
@@ -641,10 +655,7 @@ function stepPerson(p, t, dt) {
     else if (kind === 'shift') { lean = Math.sin(t * 1.1 + p.phase) * 0.04; sway = 0.035; }
     var kk = Math.min(1, dt * 3.2);
     setLimb(p, 0, 0, ax, 0, kk);
-    if (p.rig && p.rig.armL) {
-      var zTarget = (p.rig.armLBase === undefined ? ARM_DOWN : p.rig.armLBase) - az;
-      p.rig.armL.rotation.z += (zTarget - p.rig.armL.rotation.z) * kk;
-    }
+    holdArms(p, az, kk);
     if (p.rig && p.rig.head) {
       p.rig.head.rotation.x += (headX - p.rig.head.rotation.x) * kk;
       p.rig.head.rotation.y = Math.sin(t * 0.5 + p.phase * 1.7) * 0.26;
