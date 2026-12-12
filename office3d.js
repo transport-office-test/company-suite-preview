@@ -183,7 +183,7 @@ function buildAvatar(gltf, rec, i, root, pickables) {
   obj.rotation.y = Math.PI; // يواجه المكتب
   tintAvatar(obj, rec.m);
   var g = new THREE.Group();
-  g.position.set(rec.slot.x, 0, rec.slot.z + 0.72);
+  g.position.set(rec.slot.x, 0, rec.slot.z + 0.62);
   g.userData.memberId = rec.memberId;
   g.add(obj);
   root.add(g);
@@ -297,7 +297,7 @@ function build(members) {
     p.userData.memberId = m.id;
     root.add(p);
     var lb = label(m.name, m.role);
-    lb.position.set(s.x, 2.15, s.z + 0.6);
+    lb.position.set(s.x, 2.5, s.z + 0.6);
     root.add(lb);
     pickables.push(p);
     people.push({ group: p, base: p.position.y, phase: i * 1.3, memberId: m.id, label: lb, row: i < 4 ? 'back' : 'front', slot: s, m: m });
