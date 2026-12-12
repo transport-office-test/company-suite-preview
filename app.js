@@ -206,9 +206,7 @@
     var iw = w - pad.l - pad.r, ih = h - pad.t - pad.b;
     var slot = iw / points.length, bw = Math.min(30, slot * 0.52);
     var s = '<svg viewBox="0 0 ' + w + ' ' + h + '" width="100%" height="' + h + '" role="img" aria-label="إيرادات آخر 6 أشهر">';
-    s += '<defs><linearGradient id="bg1" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0%" stop-color="var(--accent)" stop-opacity="1"/>' +
-      '<stop offset="100%" stop-color="var(--accent)" stop-opacity=".35"/></linearGradient></defs>';
+
     for (var g = 0; g <= 3; g++) {
       var y = pad.t + (ih / 3) * g;
       s += '<line x1="' + pad.l + '" y1="' + y + '" x2="' + (w - pad.r) + '" y2="' + y + '" stroke="rgba(255,255,255,.07)" stroke-width="1"/>';
@@ -217,7 +215,7 @@
       var bh = max ? Math.max(3, (p.value / max) * ih) : 3;
       var x = pad.l + slot * i + (slot - bw) / 2;
       var yy = pad.t + ih - bh;
-      s += '<rect x="' + x.toFixed(1) + '" y="' + yy.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="' + (bw / 2.4).toFixed(1) + '" fill="url(#bg1)"/>';
+      s += '<rect x="' + x.toFixed(1) + '" y="' + yy.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="' + (bw / 2.4).toFixed(1) + '" fill="var(--accent)" opacity=".9"/>';
       s += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (h - 6) + '" text-anchor="middle" font-size="10" fill="rgba(255,255,255,.5)" font-family="inherit">' + p.label + '</text>';
     });
     s += '</svg>';
@@ -306,7 +304,7 @@
     var recent = invs.slice().sort(function (a, b) { return (b.date > a.date) ? 1 : -1; }).slice(0, 4);
 
     var h = '';
-    h += '<div class="hero"><h1>أهلاً بك في نظام شركتك</h1>' +
+    h += '<div class="hero"><h1>أهلاً بك في ' + esc(state.company.name) + '</h1>' +
       '<p>كل عملائك وفواتيرك وعقودك في مكان واحد — الأرقام محدّثة لحظيًا من بيانات النسخة التجريبية.</p>' +
       '<div class="stripe"></div></div>';
 
