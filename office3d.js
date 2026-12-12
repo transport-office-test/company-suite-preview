@@ -283,10 +283,7 @@ function buildAvatar(gltf, rec, i, root, pickables) {
   rec.avatar = obj;
   rec.rig = rigOf(obj);
   var pk = PROP_KIND[rec.m.id];
-  if (pk) {
-    holdProp(rec);
-    rec.prop = makeProp(pk); g.add(rec.prop); placeProp(rec);
-  }
+  if (pk) { rec.prop = makeProp(pk); g.add(rec.prop); placeProp(rec); }
   pickables[i] = g;
   if (!S.avatarDebug) S.avatarDebug = obj;
 }
@@ -588,8 +585,6 @@ function rigOf(obj) {
     else if (/^UpperArm[._]?R$/i.test(o.name)) { if (!r.armR) r.armR = o; }
     else if (o.name === 'Head') r.head = o;
     else if (o.name === 'WristR') r.wrist = o;
-    else if (/^LowerArm[._]?R$/i.test(o.name)) r.elbowR = o;
-    else if (/^LowerArm[._]?L$/i.test(o.name)) r.elbowL = o;
     else if (/^(Index|Middle|Ring|Pinky|Thumb)[123][LR]$/.test(o.name)) { r.fingers = r.fingers || []; r.fingers.push(o); }
   });
   if (!r.armL || !r.armR) {
@@ -603,28 +598,6 @@ function rigOf(obj) {
   if (r.armR) { r.armR.rotation.z = -ARM_DOWN; r.armRBase = -ARM_DOWN; }
   if (r.fingers) r.fingers.forEach(function (f) { f.rotation.z = (f.name.indexOf('L') > -1 ? -0.55 : 0.55); });
   return r;
-}
-
-/* ---------- الإيد تمسك الحاجة فعلاً: ثني الكوع لقدام بمحور جسم الموظف ---------- */
-var HOLD_BEND = 1.15;    // ثني الكوع (لو اتجاهه غلط بيتقلب علامة)
-var HOLD_SWING = 0.20;   // ميل بسيط في الكتف
-function swingWorld(bone, axis, ang) {
-  if (!bone || !bone.parent) return;
-  var pq = new THREE.Quaternion();
-  bone.parent.getWorldQuaternion(pq);
-  var q = new THREE.Quaternion().setFromAxisAngle(axis, ang);
-  var lq = pq.clone().invert().multiply(q).multiply(pq);
-  bone.quaternion.premultiply(lq);
-  bone.updateMatrixWorld(true);
-}
-function holdProp(rec) {
-  var r = rec.rig;
-  if (!r || !rec.body) return;
-  var bq = new THREE.Quaternion();
-  rec.body.getWorldQuaternion(bq);
-  var axis = new THREE.Vector3(1, 0, 0).applyQuaternion(bq);
-  if (r.elbowR) swingWorld(r.elbowR, axis, HOLD_BEND);
-  if (r.armR) swingWorld(r.armR, axis, HOLD_SWING);
 }
 
 function easeAngle(a, b, k) {
@@ -885,8 +858,7 @@ function placeProp(p) {
   if (!_w) _w = new THREE.Vector3();
   p.rig.wrist.getWorldPosition(_w);
   p.body.worldToLocal(_w);
-  p.prop.position.set(_w.x, _w.y - 0.10, _w.z);
-  p.prop.rotation.set(-0.12, p.prop.rotation.y, 0);
+  p.prop.position.set(_w.x, _w.y + 0.02, _w.z - 0.02);
 }
 
 function tick() {
