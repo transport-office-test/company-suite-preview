@@ -216,32 +216,53 @@ function avatarBuffer() {
   return new Response(stream).arrayBuffer();
 }
 
+function buildAvatar(gltf, rec, i, root, pickables) {
+  var obj = skClone(gltf.scene);
+  obj.rotation.y = Math.PI;
+  tintAvatar(obj, rec.m);
+  var g = new THREE.Group();
+  g.position.set(rec.slot.x, 0, rec.slot.z + 0.72);
+  g.userData.memberId = rec.memberId;
+  g.add(obj);
+  root.add(g);
+  root.updateMatrixWorld(true);
+  obj.updateMatrixWorld(true);
+
+  var head = boneOf(obj, 'Head'), hips = boneOf(obj, 'Hips'), footL = boneOf(obj, 'Foot.L');
+  if (!head || !hips || !footL) throw new Error('bones missing');
+
+  var d = Math.abs(wp(head).y - wp(footL).y);
+  if (!d || !isFinite(d)) throw new Error('bad measure ' + d);
+  obj.scale.multiplyScalar(0.92 / d);
+  obj.updateMatrixWorld(true);
+
+  seatAvatar(obj);
+  obj.updateMatrixWorld(true);
+
+  obj.position.y -= (wp(footL).y - 0);
+  obj.updateMatrixWorld(true);
+  obj.position.z -= (wp(hips).z - (g.position.z + 0.2));
+  obj.updateMatrixWorld(true);
+
+  if (rec.group && rec.group.parent) rec.group.parent.remove(rec.group);
+  rec.body = g;
+  rec.avatar = obj;
+  pickables[i] = g;
+  if (!S.avatarDebug) S.avatarDebug = obj;
+}
+
 function loadAvatars(people, root, pickables) {
   avatarBuffer().then(function (buf) {
     new GLTFLoader().parse(buf, '', function (gltf) {
-    people.forEach(function (rec, i) {
-      var obj = skClone(gltf.scene);
-      obj.rotation.y = Math.PI;
-      tintAvatar(obj, rec.m);
-      var b0 = new THREE.Box3().setFromObject(obj);
-      var h0 = Math.max(0.01, b0.max.y - b0.min.y);
-      seatAvatar(obj);
-      var g = new THREE.Group();
-      g.position.set(rec.slot.x, 0, rec.slot.z + 0.72);
-      g.userData.memberId = rec.memberId;
-      g.add(obj);
-      root.add(g);
-      var ok = fitAvatar(obj, g);
-      if (!ok) { root.remove(g); return; }
-      if (rec.group && rec.group.parent) rec.group.parent.remove(rec.group);
-      rec.body = g;
-      rec.avatar = obj;
-      pickables[i] = g;
-    });
-    S.avatarReady = true;
-    S.avatarDebug = people[0] && people[0].avatar;
-    }, function () { /* keep the built-in figures if the model cannot be parsed */ });
-  }).catch(function () { /* keep the built-in figures if the data is missing */ });
+      try {
+        people.forEach(function (rec, i) { buildAvatar(gltf, rec, i, root, pickables); });
+        S.avatarReady = true;
+        window.__avatarErr = 'ok';
+      } catch (e) {
+        window.__avatarErr = 'build: ' + (e && e.message ? e.message : e);
+      }
+    }, function (e) { window.__avatarErr = 'parse: ' + (e && e.message ? e.message : e); });
+  }).catch(function (e) { window.__avatarErr = 'data: ' + (e && e.message ? e.message : e); });
 }
 
 function desk() {
