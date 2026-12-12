@@ -550,7 +550,8 @@ function fitCamera() {
     }
     cx = (minX + maxX) / 2; cy = (minY + maxY) / 2;
     var rw = (maxX - minX) / 2, rh = (maxY - minY) / 2;
-    halfH = Math.max(rh, rw / aspect) / 0.94;
+    var fill = aspect > 1.5 ? 0.76 : 0.94;
+    halfH = Math.max(rh, rw / aspect) / fill;
     halfW = halfH * aspect;
   }
   S.camera.left = cx - halfW; S.camera.right = cx + halfW;
