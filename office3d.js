@@ -282,6 +282,11 @@ function buildAvatar(gltf, rec, i, root, pickables) {
   rec.body = g;
   rec.avatar = obj;
   rec.rig = rigOf(obj);
+  if (rec.m.id === 'gm' && rec.rig.armL && rec.rig.armR) {
+    // نرمين: سوستة جسمها مختلفة — وضع الإيد الطبيعي عندها زيرو مش ١.١٨
+    rec.rig.armL.rotation.z = 0.08; rec.rig.armLBase = 0.08;
+    rec.rig.armR.rotation.z = -0.08; rec.rig.armRBase = -0.08;
+  }
   var pk = PROP_KIND[rec.m.id];
   if (pk) { rec.prop = makeProp(pk); g.add(rec.prop); placeProp(rec); }
   pickables[i] = g;
