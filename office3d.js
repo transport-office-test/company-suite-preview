@@ -19,14 +19,14 @@ function label(text, sub) {
   x.lineTo(6, 6 + r); x.quadraticCurveTo(6, 6, r, 6);
   x.closePath(); x.fill();
   x.direction = 'rtl'; x.textAlign = 'center';
-  x.fillStyle = '#eaf1f8'; x.font = '600 46px "IBM Plex Sans Arabic", system-ui, sans-serif';
-  x.fillText(text, 256, 62);
-  x.fillStyle = '#8ea1ba'; x.font = '400 30px "IBM Plex Sans Arabic", system-ui, sans-serif';
-  x.fillText(sub, 256, 104);
+  x.fillStyle = '#eaf1f8'; x.font = '600 58px "IBM Plex Sans Arabic", system-ui, sans-serif';
+  x.fillText(text, 256, 66);
+  x.fillStyle = '#c3d2e4'; x.font = '400 38px "IBM Plex Sans Arabic", system-ui, sans-serif';
+  x.fillText(sub, 256, 116);
   var tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
-  sp.scale.set(1.75, 0.55, 1);
+  sp.scale.set(2.9, 0.9, 1);
   return sp;
 }
 
@@ -117,7 +117,7 @@ function build(members) {
   var d1 = new THREE.DirectionalLight(0xffffff, 1.5); d1.position.set(7, 12, 8); scene.add(d1);
   var d2 = new THREE.DirectionalLight(0x2dd4bf, 0.55); d2.position.set(-8, 6, -6); scene.add(d2);
 
-  var root = new THREE.Group(); scene.add(root);
+  var root = new THREE.Group(); root.rotation.y = Math.PI / 2; scene.add(root);
 
   var floor = new THREE.Mesh(new THREE.BoxGeometry(11.5, 0.3, 8.6), mat(0x17233a, { roughness: 0.95 }));
   floor.position.y = -0.15; root.add(floor);
@@ -151,7 +151,7 @@ function build(members) {
     p.userData.memberId = m.id;
     root.add(p);
     var lb = label(m.name, m.role);
-    lb.position.set(s.x, 2.1, s.z + 0.15);
+    lb.position.set(s.x, 2.35, s.z + 0.15);
     root.add(lb);
     pickables.push(p);
     people.push({ group: p, base: p.position.y, phase: i * 1.3, memberId: m.id });
@@ -178,7 +178,7 @@ function fitCamera() {
   if (!S.camera || !S.el) return;
   var s = sizeOf(S.el);
   var aspect = s.w / s.h;
-  var halfW = 8.8, halfH = halfW / aspect;
+  var halfW = 6.1, halfH = halfW / aspect;
   S.camera.left = -halfW; S.camera.right = halfW;
   S.camera.top = halfH; S.camera.bottom = -halfH;
   S.camera.updateProjectionMatrix();
@@ -186,9 +186,9 @@ function fitCamera() {
 }
 
 function placeCamera() {
-  var r = 20, y = 14;
+  var r = 17, y = 17;
   S.camera.position.set(Math.sin(S.az) * r, y, Math.cos(S.az) * r);
-  S.camera.lookAt(0, 1.15, -0.35);
+  S.camera.lookAt(0, 1.35, 0.15);
 }
 
 function tick() {
