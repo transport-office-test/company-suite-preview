@@ -231,7 +231,7 @@ var LOOK = {
   cli: { coat: 0x7a5cc4, hair: 0x4a2f1d, skin: 0xf0c9a4, h: 1.00 },
   ops: { coat: 0x4f9a5e, hair: 0x241a12, skin: 0xd3a077, h: 1.00 },
   sup: { coat: 0xb85c7a, hair: 0x2a1b14, skin: 0xecc39c, h: 0.96 },
-  gm:  { coat: 0x8a6f2f, hair: 0x241a14, skin: 0xecc39c, h: 1.08 }
+  gm:  { coat: 0x1b2b46, hair: 0x241a14, skin: 0xecc39c, h: 1.11 }
 };
 
 function tintAvatar(obj, member) {
@@ -245,7 +245,7 @@ function tintAvatar(obj, member) {
       else if (nm.indexOf('Suit_Feet') === 0) c.color = new THREE.Color(0x14171d);  // جزمة
       else if (nm.indexOf('Suit_Body_1') === 0) c.color = new THREE.Color(L.coat);  // جاكيت بلون الموظف
       else if (nm.indexOf('Suit_Body_2') === 0) c.color = new THREE.Color(0xf3f7fc); // قميص أبيض
-      else if (nm.indexOf('Suit_Body_3') === 0) c.color = new THREE.Color(member.id === 'acc' ? 0x1d3557 : 0x263445); // كرافتة
+      else if (nm.indexOf('Suit_Body_3') === 0) c.color = new THREE.Color(member.id === 'gm' ? 0xb9913f : (member.id === 'acc' ? 0x1d3557 : 0x263445)); // كرافتة (نرمين ذهبي)
       else if (nm.indexOf('Suit_Body_4') === 0) c.color = new THREE.Color(L.skin);
       else if (nm.indexOf('Suit_Head_1') === 0) c.color = new THREE.Color(L.skin);
       else if (nm.indexOf('Suit_Head_2') === 0) c.color = new THREE.Color(L.hair);
@@ -282,11 +282,6 @@ function buildAvatar(gltf, rec, i, root, pickables) {
   rec.body = g;
   rec.avatar = obj;
   rec.rig = rigOf(obj);
-  if (rec.m.id === 'gm' && rec.rig.armL && rec.rig.armR) {
-    // نرمين: سوستة جسمها مختلفة — وضع الإيد الطبيعي عندها زيرو مش ١.١٨
-    rec.rig.armL.rotation.z = 0.08; rec.rig.armLBase = 0.08;
-    rec.rig.armR.rotation.z = -0.08; rec.rig.armRBase = -0.08;
-  }
   var pk = PROP_KIND[rec.m.id];
   if (pk) { rec.prop = makeProp(pk); g.add(rec.prop); placeProp(rec); }
   pickables[i] = g;
@@ -485,7 +480,7 @@ function build(members) {
       rug.position.set(GMX, 0.03, GMZ - 0.05); root.add(rug);
       var step = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.12, 0.45), mat(0x22304a, { roughness: 0.9 }));
       step.position.set(GMX, 0.06, GMZ + 0.95); root.add(step);
-      var gb = badge('gm', m.color); gb.scale.set(0.7, 0.7, 1); gb.position.set(GMX + 1.05, GY + 1.25, GMZ - 0.15); root.add(gb);
+      var gb = badge('gm', m.color); gb.scale.set(0.34, 0.34, 1); gb.position.set(GMX + 1.02, GY + 0.86, GMZ - 0.10); root.add(gb);
       var gp = person(m.color, { shirt: '#f4f7fb', tie: true });
       gp.position.set(GMX, GY, GMZ); gp.rotation.y = Math.PI;
       gp.userData.memberId = m.id; root.add(gp);
@@ -578,7 +573,7 @@ var WALK_MAX = 0;   // المشهد ساكن دلوقتي: مفيش حد يسي�
 S.walkers = 0;
 S.lastT = 0;
 
-var ARM_DOWN = 1.18;   // ينزّل الإيد من وضع T لوضع جانبي طبيعي
+var ARM_DOWN = 2.60;   // الإيد تنزل جنب الجسم طبيعي (مش T-pose)
 function rigOf(obj) {
   var r = { legL: null, legR: null, armL: null, armR: null, head: null };
   obj.traverse(function (o) {
