@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var KEY = 'masaar_office_v1';
+  var KEY = 'masaar_office_v2';
   var state = { tab: 'office', chats: {}, typing: null };
 
   var TEAM = [
