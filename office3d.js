@@ -507,8 +507,8 @@ function placeCamera() {
 
 /* ---------- حركة الموظفين في المكتب ---------- */
 var CORR = -0.35;
-var WALK_SPEED = 0.95;
-var WALK_MAX = (window.innerWidth < 560) ? 2 : 3;
+var WALK_SPEED = 0.8;
+var WALK_MAX = 1;   // واحد بس يسيب مكتبه في نفس الوقت
 S.walkers = 0;
 S.lastT = 0;
 
@@ -629,15 +629,31 @@ function stepPerson(p, t, dt) {
     if (p.rig && p.rig.head) p.rig.head.rotation.y = Math.sin(t * 1.5 + p.phase) * 0.16;
     if (t > p.talkUntil) { p.path = p.backPath; p.pi = 0; p.mode = 'walk'; p.phase = 'back'; }
   } else {
-    setLimb(p, 0, 0, 0, 0, Math.min(1, dt * 5));
-    bg.rotation.y = easeAngle(bg.rotation.y, p.homeYaw + Math.sin(t * 0.45 + p.phase) * 0.09, Math.min(1, dt * 2.5));
-    bg.position.y = base + Math.sin(t * 1.4 + p.phase) * 0.02;
-    if (p.rig && p.rig.head) p.rig.head.rotation.y = Math.sin(t * 0.5 + p.phase * 1.7) * 0.3;
-    if (t > p.nextWalk) {
-      if (p.gm) startPace(p, t);
-      else if (S.walkers < WALK_MAX && p.body) startWalk(p, t);
-      else p.nextWalk = t + 2 + Math.random() * 3;
+    if (!p.idleUntil || t > p.idleUntil) {
+      var kinds = ['papers', 'turn', 'phone', 'screen', 'shift'];
+      p.idleKind = kinds[Math.floor(Math.random() * kinds.length)];
+      p.idleUntil = t + 5 + Math.random() * 5;
     }
+    var kind = p.idleKind || 'turn';
+    var ax = 0, az = 0, headX = 0, sway = 0.09, lean = 0;
+    if (kind === 'papers') { headX = 0.24; ax = -0.5; az = 0.18; sway = 0.05; }
+    else if (kind === 'phone') { headX = -0.04; ax = -0.32; az = -0.85; sway = 0.04; }
+    else if (kind === 'screen') { headX = 0.07; ax = -0.85; az = 0.1; sway = 0.05; }
+    else if (kind === 'shift') { lean = Math.sin(t * 1.1 + p.phase) * 0.045; sway = 0.035; }
+    var kk = Math.min(1, dt * 3.2);
+    setLimb(p, 0, 0, ax, 0, kk);
+    if (p.rig && p.rig.armL) {
+      var zTarget = (p.rig.armLBase === undefined ? ARM_DOWN : p.rig.armLBase) - az;
+      p.rig.armL.rotation.z += (zTarget - p.rig.armL.rotation.z) * kk;
+    }
+    if (p.rig && p.rig.head) {
+      p.rig.head.rotation.x += (headX - p.rig.head.rotation.x) * kk;
+      p.rig.head.rotation.y = Math.sin(t * 0.5 + p.phase * 1.7) * 0.26;
+    }
+    bg.rotation.y = easeAngle(bg.rotation.y, p.homeYaw + Math.sin(t * 0.45 + p.phase) * sway, Math.min(1, dt * 2.5));
+    bg.rotation.z = lean;
+    bg.position.y = base + Math.sin(t * 1.4 + p.phase) * 0.02;
+    if (p.gm && t > p.nextWalk) startPace(p, t);
   }
 }
 
@@ -766,6 +782,12 @@ function tick() {
   var dt = S.lastT ? Math.min(0.05, t - S.lastT) : 0.016;
   S.lastT = t;
   for (var i = 0; i < S.people.length; i++) { stepPerson(S.people[i], t, dt); placeProp(S.people[i]); }
+  if (!S.nextVisit) S.nextVisit = t + 10;
+  if (t > S.nextVisit && S.walkers === 0) {
+    var pool = S.people.filter(function (q) { return !q.gm && q.mode === 'idle' && q.body; });
+    if (pool.length) startWalk(pool[Math.floor(Math.random() * pool.length)], t);
+    S.nextVisit = t + 18 + Math.random() * 14;
+  } else if (t > S.nextVisit) { S.nextVisit = t + 4; }
   S.renderer.render(S.scene, S.camera);
   updateLabels();
 }
