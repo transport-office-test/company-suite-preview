@@ -909,7 +909,7 @@ function placeProp(p) {
   if (!_w) _w = new THREE.Vector3();
   p.rig.wrist.getWorldPosition(_w);
   p.body.worldToLocal(_w);
-  p.prop.position.set(_w.x, _w.y + 0.02, _w.z - 0.02);
+  p.prop.position.set(_w.x, _w.y - 0.08, _w.z);
 }
 
 function tick() {
