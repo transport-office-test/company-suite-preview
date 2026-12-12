@@ -66,32 +66,24 @@ function badge(kind, color) {
   var tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
-  sp.scale.set(0.34, 0.34, 1);
+  sp.scale.set(0.42, 0.42, 1);
   return sp;
 }
 
-function label(text, sub) {
+function label(text) {
   var c = document.createElement('canvas');
-  c.width = 512; c.height = 160;
+  c.width = 512; c.height = 140;
   var x = c.getContext('2d');
-  x.clearRect(0, 0, 512, 160);
-  x.fillStyle = 'rgba(8,16,28,.86)';
-  x.beginPath();
-  var r = 30;
-  x.moveTo(r, 8); x.lineTo(512 - r, 8); x.quadraticCurveTo(504, 8, 504, 8 + r);
-  x.lineTo(504, 152 - r); x.quadraticCurveTo(504, 152, 512 - r, 152);
-  x.lineTo(r, 152); x.quadraticCurveTo(8, 152, 8, 152 - r);
-  x.lineTo(8, 8 + r); x.quadraticCurveTo(8, 8, r, 8);
-  x.closePath(); x.fill();
-  x.direction = 'rtl'; x.textAlign = 'center';
-  x.fillStyle = '#eef4fb'; x.font = '600 64px "IBM Plex Sans Arabic", system-ui, sans-serif';
-  x.fillText(text, 256, 82);
-  x.fillStyle = '#bccfe3'; x.font = '400 40px "IBM Plex Sans Arabic", system-ui, sans-serif';
-  x.fillText(sub, 256, 136);
+  x.clearRect(0, 0, 512, 140);
+  x.fillStyle = 'rgba(8,16,28,.88)';
+  roundRect(x, 8, 8, 496, 124, 40); x.fill();
+  x.direction = 'rtl'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillStyle = '#f1f6fc'; x.font = '600 96px "IBM Plex Sans Arabic", system-ui, sans-serif';
+  x.fillText(text, 256, 74);
   var tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
-  sp.scale.set(1.95, 0.61, 1);
+  sp.scale.set(2.0, 0.55, 1);
   return sp;
 }
 
@@ -372,7 +364,7 @@ function build(members) {
     var s = slots[i] || { x: 0, z: 0 };
     var d = desk(m.color); d.position.set(s.x, 0, s.z); root.add(d);
     var bd = badge(m.id, m.color);
-    bd.position.set(s.x + 0.74, 0.96, s.z + 0.32);
+    bd.position.set(s.x + 0.72, 1.0, s.z + 0.3);
     root.add(bd);
     var ch = chair(); ch.position.set(s.x, 0, s.z + 0.92); root.add(ch);
     var p = person(m.color || '#2dd4bf', { shirt: m.id === 'acc' ? '#f4f7fb' : m.color, tie: m.id === 'acc' });
@@ -380,8 +372,8 @@ function build(members) {
     p.rotation.y = Math.PI;
     p.userData.memberId = m.id;
     root.add(p);
-    var lb = label(m.name, m.role);
-    lb.position.set(s.x, 2.32, s.z + 0.62);
+    var lb = label(m.name);
+    lb.position.set(s.x, 2.3, s.z + 0.62);
     root.add(lb);
     pickables.push(p);
     people.push({ group: p, base: p.position.y, phase: i * 1.3, memberId: m.id, label: lb, row: i < 4 ? 'back' : 'front', slot: s, m: m });
