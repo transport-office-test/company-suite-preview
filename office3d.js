@@ -630,16 +630,15 @@ function stepPerson(p, t, dt) {
     if (t > p.talkUntil) { p.path = p.backPath; p.pi = 0; p.mode = 'walk'; p.phase = 'back'; }
   } else {
     if (!p.idleUntil || t > p.idleUntil) {
-      var kinds = ['papers', 'turn', 'phone', 'screen', 'shift'];
+      var kinds = ['papers', 'turn', 'shift', 'papers2', 'turn'];
       p.idleKind = kinds[Math.floor(Math.random() * kinds.length)];
       p.idleUntil = t + 5 + Math.random() * 5;
     }
     var kind = p.idleKind || 'turn';
     var ax = 0, az = 0, headX = 0, sway = 0.09, lean = 0;
-    if (kind === 'papers') { headX = 0.24; ax = -0.5; az = 0.18; sway = 0.05; }
-    else if (kind === 'phone') { headX = -0.04; ax = -0.32; az = -0.85; sway = 0.04; }
-    else if (kind === 'screen') { headX = 0.07; ax = -0.85; az = 0.1; sway = 0.05; }
-    else if (kind === 'shift') { lean = Math.sin(t * 1.1 + p.phase) * 0.045; sway = 0.035; }
+    if (kind === 'papers') { headX = 0.2; ax = -0.3; az = 0.1; sway = 0.05; }
+    else if (kind === 'papers2') { headX = 0.12; ax = -0.18; az = 0.05; sway = 0.06; }
+    else if (kind === 'shift') { lean = Math.sin(t * 1.1 + p.phase) * 0.04; sway = 0.035; }
     var kk = Math.min(1, dt * 3.2);
     setLimb(p, 0, 0, ax, 0, kk);
     if (p.rig && p.rig.armL) {
@@ -763,7 +762,8 @@ function makeProp(kind) {
     var a2 = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.26, 0.005), card); a2.position.set(0.006, -0.004, 0.008); g.add(a2);
     var a3 = new THREE.Mesh(new THREE.BoxGeometry(0.185, 0.25, 0.005), white); a3.position.set(-0.005, 0.003, 0.015); g.add(a3);
   }
-  g.rotation.x = -0.18;
+  g.rotation.x = -0.08;
+  g.scale.setScalar(0.82);
   return g;
 }
 
