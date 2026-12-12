@@ -165,7 +165,7 @@
         vatRate: 14, currency: 'ج.م', theme: 'navy'
       },
       projects: projects, clients: clients, invoices: invoices, contracts: contracts,
-      ui: { tab: 'projects', clientQuery: '', invoiceFilter: 'all', contractFilter: 'all' }
+      ui: { tab: 'office', clientQuery: '', invoiceFilter: 'all', contractFilter: 'all' }
     };
   }
 
@@ -328,13 +328,49 @@
   }
   function render() {
     applyTheme(); paintHeader(); paintTabs();
+    if (window.Office3D) { try { window.Office3D.unmount(); } catch (e) {} }
     var v = document.getElementById('view');
-    if (state.ui.tab === 'projects') v.innerHTML = viewProjects();
+    if (state.ui.tab === 'office') { v.innerHTML = viewOffice(); setTimeout(mountOffice, 30); }
+    else if (state.ui.tab === 'projects') v.innerHTML = viewProjects();
     else if (state.ui.tab === 'team') v.innerHTML = viewTeam();
     else if (state.ui.tab === 'clients') v.innerHTML = viewClients();
     else if (state.ui.tab === 'invoices') v.innerHTML = viewInvoices();
     else if (state.ui.tab === 'contracts') v.innerHTML = viewContracts();
     else v.innerHTML = viewProjects();
+  }
+
+  /* ---------- المكتب 3D ---------- */
+  function viewOffice() {
+    var h = '<div class="hero"><h1>مكتب مسار</h1>' +
+      '<p>اسحب لتدوير الغرفة، ودوس على أي موظف تفتح معاه شات يجاوبك من بيانات النظام.</p>' +
+      '<div class="stripe"></div></div>';
+    h += '<div class="office-wrap" style="margin-top:14px"><div id="officeCanvas" class="office-canvas"></div>' +
+      '<div class="office-hint">اسحب ← → لتدوير الغرفة · دوس على الموظف</div></div>';
+    h += '<div class="section-head"><h2>فريق مسار</h2><span class="count">' + TEAM.length + '</span></div>';
+    h += '<div class="list">' + TEAM.map(function (t) {
+      return '<button class="item" type="button" data-act="open-chat" data-id="' + t.id + '">' +
+        '<div class="av" style="background:linear-gradient(135deg,' + t.color + ',color-mix(in srgb,' + t.color + ' 45%, #000))">' + esc(t.name.charAt(0)) + '</div>' +
+        '<div class="item-body"><div class="item-title">' + esc(t.name) + ' — ' + esc(t.role) + '</div>' +
+        '<div class="item-sub">' + esc(t.about) + '</div></div>' +
+        '<div class="item-end"><span class="pill ok">اسأله</span></div></button>';
+    }).join('') + '</div>';
+    return h;
+  }
+
+  function mountOffice() {
+    var box = document.getElementById('officeCanvas');
+    if (!box) return;
+    if (!window.Office3D) {
+      box.innerHTML = '<div class="office-load">جاري تحميل المكتب…</div>';
+      setTimeout(function () { if (document.getElementById('officeCanvas') === box) mountOffice(); }, 600);
+      return;
+    }
+    box.innerHTML = '';
+    try {
+      window.Office3D.mount(box, TEAM, function (id) { openChat(id); });
+    } catch (err) {
+      box.innerHTML = '<div class="office-load">المكتب 3D مش متاح على المتصفح ده — استخدم قائمة الفريق تحت.</div>';
+    }
   }
 
   /* ---------- لوحة الأرقام ---------- */
@@ -1467,6 +1503,6 @@
 
   /* ---------- التشغيل ---------- */
   load();
-  if (!state.ui.tab) state.ui.tab = 'dash';
+  if (!state.ui.tab) state.ui.tab = 'office';
   render();
 })();
