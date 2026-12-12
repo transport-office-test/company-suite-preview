@@ -330,7 +330,7 @@ function namePlate(name, role) {
   var tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
-  var m = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.213), new THREE.MeshBasicMaterial({ map: tex, transparent: true }));
+  var m = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.316), new THREE.MeshBasicMaterial({ map: tex, transparent: true }));
   return m;
 }
 
@@ -485,8 +485,8 @@ function build(members) {
       var step = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.12, 0.45), mat(0x22304a, { roughness: 0.9 }));
       step.position.set(GMX, 0.06, GMZ + 0.95); root.add(step);
       var gnp = namePlate(m.name, m.role);
-      gnp.position.set(GMX + 0.82, GY + 0.03, GMZ + 0.52);
-      gnp.rotation.set(-0.5, 0, 0);
+      gnp.position.set(GMX + 0.62, GY + 0.42, GMZ + 0.5);
+      gnp.rotation.set(-0.22, 0, 0);
       root.add(gnp);
       var gb = badge('gm', m.color); gb.scale.set(0.7, 0.7, 1); gb.position.set(GMX + 1.05, GY + 1.25, GMZ - 0.15); root.add(gb);
       var gp = person(m.color, { shirt: '#f4f7fb', tie: true });
@@ -500,8 +500,8 @@ function build(members) {
     var s = slots[i] || { x: 0, z: 0 };
     var d = desk(m.color); d.position.set(s.x, 0, s.z); root.add(d);
     var np = namePlate(m.name, m.role);
-    np.position.set(s.x + 0.58, 0.80, s.z + 0.30);
-    np.rotation.set(-0.52, 0, 0);
+    np.position.set(s.x + 0.46, 0.92, s.z + 0.34);
+    np.rotation.set(-0.22, 0, 0);
     root.add(np);
     np.userData.plateFor = m.id;
     var bd = badge(m.id, m.color);
