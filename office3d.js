@@ -57,6 +57,14 @@ function badge(kind, color) {
       x.stroke();
     }
     x.beginPath(); x.arc(128, 128, 12, 0, Math.PI * 2); x.fill();
+  } else if (kind === 'gm') {         // المديرة العامة: نجمة
+    x.beginPath();
+    for (var k = 0; k < 10; k++) {
+      var rr = (k % 2) ? 36 : 78, aa = -Math.PI / 2 + k * Math.PI / 5;
+      var px = 128 + Math.cos(aa) * rr, py = 128 + Math.sin(aa) * rr;
+      if (k) x.lineTo(px, py); else x.moveTo(px, py);
+    }
+    x.closePath(); x.fill();
   } else {                            // دعم فني: هيدسيت
     x.beginPath(); x.arc(128, 122, 58, Math.PI, Math.PI * 2); x.stroke();
     roundRect(x, 52, 112, 26, 56, 12); x.fill();
@@ -71,7 +79,7 @@ function badge(kind, color) {
 }
 
 var SYSTEM_SHORT = {
-  acc: 'الأسطول', pm: 'مسار', con: 'سجل الوردية', cli: 'طلبات النقل', ops: 'الخطوط', sup: 'دعم فني'
+  acc: 'الأسطول', pm: 'مسار', con: 'سجل الوردية', cli: 'طلبات النقل', ops: 'الخطوط', sup: 'دعم فني', gm: 'المديرة العامة'
 };
 
 function label(text, sub, color) {
@@ -222,7 +230,8 @@ var LOOK = {
   con: { coat: 0xb07a3a, hair: 0x3b2a1c, skin: 0xcf9d72, h: 1.05 },
   cli: { coat: 0x7a5cc4, hair: 0x4a2f1d, skin: 0xf0c9a4, h: 0.91 },
   ops: { coat: 0x4f9a5e, hair: 0x241a12, skin: 0xd3a077, h: 1.03 },
-  sup: { coat: 0xb85c7a, hair: 0x2a1b14, skin: 0xecc39c, h: 0.96 }
+  sup: { coat: 0xb85c7a, hair: 0x2a1b14, skin: 0xecc39c, h: 0.96 },
+  gm:  { coat: 0x8a6f2f, hair: 0x241a14, skin: 0xecc39c, h: 1.06 }
 };
 
 function tintAvatar(obj, member) {
@@ -259,12 +268,12 @@ function avatarBuffer() {
 
 function buildAvatar(gltf, rec, i, root, pickables) {
   var obj = skClone(gltf.scene);
-  obj.rotation.y = Math.PI; // يواجه المكتب
+  obj.rotation.y = (rec.faceYaw === undefined ? Math.PI : rec.faceYaw);
   var L = LOOK[rec.m.id] || LOOK.acc;
   obj.scale.setScalar(L.h || 1);
   tintAvatar(obj, rec.m);
   var g = new THREE.Group();
-  g.position.set(rec.slot.x, 0, rec.slot.z + 0.62);
+  g.position.set(rec.slot.x, rec.base || 0, rec.slot.z + (rec.dz === undefined ? 0.62 : rec.dz));
   g.userData.memberId = rec.memberId;
   g.add(obj);
   root.add(g);
@@ -369,6 +378,21 @@ function build(members) {
     { x: -1.7, z: 1.7 }, { x: 1.7, z: 1.7 }
   ];
   members.forEach(function (m, i) {
+    if (m.id === 'gm') {
+      var plat = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.26, 1.05), mat(0x1b2434, { roughness: 0.85 }));
+      plat.position.set(0, 0.13, -3.5); root.add(plat);
+      var rug = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.03, 1.4), mat(0x2b3552, { roughness: 1 }));
+      rug.position.set(0, 0.27, -3.5); root.add(rug);
+      var gb = badge('gm', m.color); gb.scale.set(0.62, 0.62, 1); gb.position.set(1.32, 1.45, -3.1); root.add(gb);
+      var gp = person(m.color, { shirt: '#f4f7fb', tie: true });
+      gp.position.set(0, 0.28, -3.5); gp.rotation.y = 0;
+      gp.userData.memberId = m.id; root.add(gp);
+      var glb = label(m.name, 'المديرة العامة', m.color);
+      glb.position.set(0, 3.2, -3.4); root.add(glb);
+      pickables.push(gp);
+      people.push({ group: gp, base: 0.28, baseY: 0.28, phase: 0.4, memberId: m.id, label: glb, row: 'back', slot: { x: 0, z: -3.5 }, dz: 0, faceYaw: 0, m: m });
+      return;
+    }
     var s = slots[i] || { x: 0, z: 0 };
     var d = desk(m.color); d.position.set(s.x, 0, s.z); root.add(d);
     var bd = badge(m.id, m.color);
@@ -428,7 +452,7 @@ function tick() {
   var t = performance.now() / 1000;
   S.people.forEach(function (p) {
     var bg = p.body || p.group;
-    bg.position.y = (p.body ? 0 : p.base) + Math.sin(t * 1.4 + p.phase) * 0.02;
+    bg.position.y = (p.body ? (p.baseY || 0) : p.base) + Math.sin(t * 1.4 + p.phase) * 0.02;
   });
   S.renderer.render(S.scene, S.camera);
 }
