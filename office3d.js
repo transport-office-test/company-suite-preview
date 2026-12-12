@@ -554,9 +554,9 @@ function fitCamera() {
       if (v.y < minY) minY = v.y; if (v.y > maxY) maxY = v.y;
     }
     cx = (minX + maxX) / 2; cy = (minY + maxY) / 2;
-    halfW = (maxX - minX) / 2 * 1.06 + 0.25;
-    halfH = (maxY - minY) / 2 * 1.06 + 0.25;
-    if (halfW / halfH < aspect) halfW = halfH * aspect; else halfH = halfW / aspect;
+    var rw = (maxX - minX) / 2, rh = (maxY - minY) / 2;
+    halfH = Math.max(rh, rw / aspect) / 0.94;
+    halfW = halfH * aspect;
   }
   S.camera.left = cx - halfW; S.camera.right = cx + halfW;
   S.camera.top = cy + halfH; S.camera.bottom = cy - halfH;
@@ -565,7 +565,7 @@ function fitCamera() {
 
 function placeCamera() {
   var t = S.camTarget || { x: 0, y: 1.25, z: 0.1 };
-  var r = S.camTarget ? 4.6 : 17, y = S.camTarget ? 3.0 : 17;
+  var r = S.camTarget ? 4.6 : 14.0, y = S.camTarget ? 3.0 : 19.5;
   S.camera.position.set(t.x + Math.sin(S.az) * r, y, t.z + Math.cos(S.az) * r);
   S.camera.lookAt(t.x, t.y, t.z);
 }
@@ -977,6 +977,18 @@ window.Office3D = {
     return true;
   },
   setAz: function (a) { S.az = a; placeCamera(); },
+  focusMember: function (id) {
+    var p = null;
+    S.people.forEach(function (q) { if (q.m.id === id) p = q; });
+    if (!p) return 'no-person';
+    var bx = (p.body || p.group).position;
+    S.camTarget = { x: bx.x, y: (p.baseY || 0) + 0.95, z: bx.z };
+    S.locked = true;
+    placeCamera();
+    S.camera.updateProjectionMatrix();
+    return 'ok';
+  },
+  unfocus: function () { S.camTarget = null; S.locked = false; fitCamera(); placeCamera(); return 'ok'; },
   enableAvatar: function () { if (!S.root) return 'no-root'; loadAvatars(S.people, S.root, S.pickables); return 'started'; },
   align: function () { var n = 0; S.people.forEach(function (p) { if (p.avatar) n++; }); return n; },
   walkNow: function (n) { var k = 0; S.people.forEach(function (p) { if (k < (n || 2) && !p.gm && p.mode === 'idle' && p.body) { startWalk(p, performance.now() / 1000); k++; } }); return k; },
