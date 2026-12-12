@@ -665,6 +665,7 @@ function stepPerson(p, t, dt) {
     bg.position.y = base + Math.sin(t * 1.4 + p.phase) * 0.02;
     if (p.gm && t > p.nextWalk) startPace(p, t);
   }
+  if (p.prop) placeProp(p);
 }
 
 /* ---------- لافتات DOM فوق الكانفس: مفيش تراكب ---------- */
