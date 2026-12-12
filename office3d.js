@@ -436,6 +436,32 @@ function glowTexture() {
   return new THREE.CanvasTexture(c);
 }
 
+/* ظل ناعم تحت المكتب والكرسي: بيثبتهم على الأرض بدل ما يبانوا طايرة */
+var _shadowTex = null;
+function shadowTexture() {
+  if (_shadowTex) return _shadowTex;
+  var c = document.createElement('canvas');
+  c.width = 256; c.height = 256;
+  var g = c.getContext('2d');
+  var rg = g.createRadialGradient(128, 128, 6, 128, 128, 124);
+  rg.addColorStop(0, 'rgba(4,9,18,0.55)');
+  rg.addColorStop(0.55, 'rgba(4,9,18,0.22)');
+  rg.addColorStop(1, 'rgba(4,9,18,0)');
+  g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+  _shadowTex = new THREE.CanvasTexture(c);
+  return _shadowTex;
+}
+function contactShadow(w, d) {
+  var m = new THREE.Mesh(
+    new THREE.PlaneGeometry(w, d),
+    new THREE.MeshBasicMaterial({ map: shadowTexture(), transparent: true, depthWrite: false, opacity: 0.9 })
+  );
+  m.rotation.x = -Math.PI / 2;
+  m.position.y = 0.015;
+  m.renderOrder = 2;
+  return m;
+}
+
 function build(members) {
   PLATES = [];
   var scene = new THREE.Scene();
@@ -509,6 +535,7 @@ function build(members) {
     }
     var s = slots[i] || { x: 0, z: 0 };
     var d = desk(m.color); d.position.set(s.x, 0, s.z); root.add(d);
+    var shD = contactShadow(2.5, 1.6); shD.position.set(s.x, 0.015, s.z); root.add(shD);
     var np = namePlate(m.name, m.role);
     np.position.set(s.x + 0.80, 0.90, s.z + 0.34);
     np.rotation.set(-0.16, 0, 0);
@@ -518,6 +545,7 @@ function build(members) {
     bd.position.set(s.x + 0.72, 1.0, s.z + 0.3);
     root.add(bd);
     var ch = chair(); ch.position.set(s.x, 0, s.z + 0.92); root.add(ch);
+    var shC = contactShadow(1.0, 1.0); shC.position.set(s.x, 0.016, s.z + 0.92); root.add(shC);
     var p = person(m.color || '#2dd4bf', { shirt: m.id === 'acc' ? '#f4f7fb' : m.color, tie: m.id === 'acc' });
     p.position.set(s.x, 0, s.z + 0.72);
     p.rotation.y = Math.PI;
