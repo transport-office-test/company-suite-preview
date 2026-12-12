@@ -535,10 +535,10 @@ function fitCamera() {
   S.renderer.setSize(s.w, s.h, false);
   placeCamera();
   S.camera.updateMatrixWorld(true);
-  var halfH = Math.max(4.5, 5.9 / aspect), halfW = halfH * aspect, cx = 0, cy = 0;
+  var halfH = Math.max(4.6, 5.9 / aspect), halfW = halfH * aspect, cx = 0, cy = 0;
   var box = null;
   try { box = new THREE.Box3().setFromObject(S.root || S.scene); } catch (e) { box = null; }
-  if (false && box && isFinite(box.min.x) && !box.isEmpty()) {
+  if (box && isFinite(box.min.x) && !box.isEmpty()) {
     var inv = new THREE.Matrix4().copy(S.camera.matrixWorld).invert();
     var mn = box.min, mx = box.max, v = new THREE.Vector3();
     var minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
@@ -550,8 +550,8 @@ function fitCamera() {
     }
     cx = (minX + maxX) / 2; cy = (minY + maxY) / 2;
     var rw = (maxX - minX) / 2, rh = (maxY - minY) / 2;
-    var fill = aspect > 1.5 ? 0.76 : 0.94;
-    halfH = Math.max(rh, rw / aspect) / fill;
+    var need = Math.max(rh, rw / aspect);   // مفيش قص لأي جزء من المكتب
+    if (need > halfH) halfH = need;
     halfW = halfH * aspect;
   }
   S.camera.left = cx - halfW; S.camera.right = cx + halfW;
