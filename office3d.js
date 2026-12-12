@@ -58,24 +58,20 @@ function person(color, opts) {
   var eyeWhite = mat(0xf7fafc, { roughness: 0.35 });
   var eyeDark = mat(0x16202e, { roughness: 0.25 });
   [-1, 1].forEach(function (s) {
-    var eye = new THREE.Mesh(new THREE.SphereGeometry(0.027, 12, 10), eyeWhite);
-    eye.position.set(s * 0.053, 1.352, -0.124); eye.scale.set(1, 0.9, 0.7); g.add(eye);
-    var pupil = new THREE.Mesh(new THREE.SphereGeometry(0.0135, 10, 8), eyeDark);
-    pupil.position.set(s * 0.053, 1.35, -0.139); g.add(pupil);
+    var eye = new THREE.Mesh(new THREE.SphereGeometry(0.023, 12, 10), eyeWhite);
+    eye.position.set(s * 0.051, 1.35, -0.126); eye.scale.set(1, 0.85, 0.6); g.add(eye);
+    var pupil = new THREE.Mesh(new THREE.SphereGeometry(0.0115, 10, 8), eyeDark);
+    pupil.position.set(s * 0.051, 1.348, -0.138); g.add(pupil);
     var brow = new THREE.Mesh(new THREE.BoxGeometry(0.058, 0.013, 0.014), mat(hairCol));
-    brow.position.set(s * 0.053, 1.386, -0.132); g.add(brow);
+    brow.position.set(s * 0.051, 1.379, -0.133); g.add(brow);
     var ear = new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 8), skin);
     ear.position.set(s * 0.138, 1.34, 0); ear.scale.set(0.6, 1, 0.8); g.add(ear);
   });
   var nose = new THREE.Mesh(new THREE.ConeGeometry(0.022, 0.055, 8), skin);
   nose.rotation.x = Math.PI / 2; nose.position.set(0, 1.318, -0.146); g.add(nose);
   var lipM = mat(0x8a3f45, { roughness: 0.55 });
-  var mouth = new THREE.Mesh(new THREE.BoxGeometry(0.072, 0.014, 0.014), lipM);
-  mouth.position.set(0, 1.276, -0.134); g.add(mouth);
-  [-1, 1].forEach(function (s) {
-    var lipEnd = new THREE.Mesh(new THREE.SphereGeometry(0.011, 8, 8), lipM);
-    lipEnd.position.set(s * 0.036, 1.281, -0.132); g.add(lipEnd);
-  });
+  var mouth = new THREE.Mesh(new THREE.BoxGeometry(0.058, 0.011, 0.012), lipM);
+  mouth.position.set(0, 1.279, -0.137); g.add(mouth);
 
   // ---- جسم وقميص ----
   var torso = new THREE.Mesh(new THREE.CylinderGeometry(0.185, 0.165, 0.42, 16), shirt);
@@ -232,7 +228,7 @@ function build(members) {
     lb.position.set(s.x, 2.15, s.z + 0.6);
     root.add(lb);
     pickables.push(p);
-    people.push({ group: p, base: p.position.y, phase: i * 1.3, memberId: m.id, label: lb });
+    people.push({ group: p, base: p.position.y, phase: i * 1.3, memberId: m.id, label: lb, row: i < 4 ? 'back' : 'front' });
   });
 
   [[-5.0, 3.4], [5.0, 3.4], [5.2, -3.6], [-5.2, -3.6]].forEach(function (p) {
@@ -349,6 +345,7 @@ window.Office3D = {
     var v = new THREE.Vector3();
     p.group.getWorldPosition(v);
     var s = sizeOf(S.el), aspect = s.w / s.h;
+    S.az = p.row === 'back' ? 1.45 : 0.72;
     var halfH = h || 0.46;
     if (halfH < 0.3) halfH = 0.3;
     var halfW = halfH * aspect;
@@ -362,7 +359,7 @@ window.Office3D = {
     return true;
   },
   setAz: function (a) { S.az = a; placeCamera(); },
-  reset: function () { S.locked = false; S.camTarget = null; S.people.forEach(function (q) { if (q.label) q.label.visible = true; }); fitCamera(); placeCamera(); },
+  reset: function () { S.az = 0.72; S.locked = false; S.camTarget = null; S.people.forEach(function (q) { if (q.label) q.label.visible = true; }); fitCamera(); placeCamera(); },
   unmount: function () {
     if (S.raf) cancelAnimationFrame(S.raf);
     S.raf = 0;
