@@ -409,7 +409,7 @@ function fitCamera() {
 }
 
 function placeCamera() {
-  var t = S.camTarget || { x: 0, y: 1.25, z: 0.1 };
+  var t = S.camTarget || { x: 0.34, y: 1.25, z: -0.18 };
   var r = S.camTarget ? 4.6 : 17, y = S.camTarget ? 3.0 : 17;
   S.camera.position.set(t.x + Math.sin(S.az) * r, y, t.z + Math.cos(S.az) * r);
   S.camera.lookAt(t.x, t.y, t.z);
