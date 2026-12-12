@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="navy">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070d19">
+<meta name="description" content="مسار — مكتب افتراضي بموظفين تكلّمهم. معاينة.">
+<title>مسار — المكتب (نسخة عريضة)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles.css?v=98">
+</head>
+<body class="office-mode">
+
+<header class="topbar">
+  <div class="wrap bar">
+    <div class="brand">
+      <div class="logo" id="logoMark">م</div>
+      <div class="brand-txt">
+        <div class="bname">مسار</div>
+        <div class="bsub">مكتب افتراضي · نقل وحركة وأنظمة</div>
+      </div>
+    </div>
+    <div class="bar-actions"><span class="demo-pill">معاينة</span></div>
+  </div>
+</header>
+
+<main id="view"></main>
+
+<nav class="tabbar" aria-label="التنقل">
+  <div class="tabbar-in two">
+    <button class="tab is-on" type="button" data-tab="office">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V9l9-5 9 5v11h-6v-6H9v6H3Z"/></svg>
+      <span>المكتب</span>
+    </button>
+    <button class="tab" type="button" data-tab="team">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z"/></svg>
+      <span>الفريق</span>
+    </button>
+  </div>
+</nav>
+
+<div id="modalRoot"></div>
+<div id="toastRoot" class="toasts" aria-live="polite"></div>
+
+<script src="../avatar-model.js?v=1"></script>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/"}}
+</script>
+<script type="module" src="office3d.js?v=1"></script>
+<script src="../app.js?v=98"></script>
+</body>
+</html>
