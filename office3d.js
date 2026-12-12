@@ -519,12 +519,19 @@ function rigOf(obj) {
     if (!o.isBone) return;
     if (/^UpperLeg[._]?L$/i.test(o.name)) r.legL = o;
     else if (/^UpperLeg[._]?R$/i.test(o.name)) r.legR = o;
-    else if (/^(UpperArm|Arm|Shoulder|UpperArm_)[._]?L$/i.test(o.name)) { if (!r.armL) r.armL = o; }
-    else if (/^(UpperArm|Arm|Shoulder|UpperArm_)[._]?R$/i.test(o.name)) { if (!r.armR) r.armR = o; }
+    else if (/^UpperArm[._]?L$/i.test(o.name)) { if (!r.armL) r.armL = o; }
+    else if (/^UpperArm[._]?R$/i.test(o.name)) { if (!r.armR) r.armR = o; }
     else if (o.name === 'Head') r.head = o;
     else if (o.name === 'WristR') r.wrist = o;
     else if (/^(Index|Middle|Ring|Pinky|Thumb)[123][LR]$/.test(o.name)) { r.fingers = r.fingers || []; r.fingers.push(o); }
   });
+  if (!r.armL || !r.armR) {
+    obj.traverse(function (o) {
+      if (!o.isBone) return;
+      if (!r.armL && /^(Arm|Shoulder)[._]?L$/i.test(o.name)) r.armL = o;
+      if (!r.armR && /^(Arm|Shoulder)[._]?R$/i.test(o.name)) r.armR = o;
+    });
+  }
   if (r.armL) { r.armL.rotation.z = ARM_DOWN; r.armLBase = ARM_DOWN; }
   if (r.armR) { r.armR.rotation.z = -ARM_DOWN; r.armRBase = -ARM_DOWN; }
   if (r.fingers) r.fingers.forEach(function (f) { f.rotation.z = (f.name.indexOf('L') > -1 ? -0.55 : 0.55); });
