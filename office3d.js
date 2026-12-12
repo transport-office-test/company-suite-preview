@@ -1,7 +1,7 @@
 /* مكتب مسار 3D — Three.js (isometric) */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js';
 
-var S = { renderer: null, scene: null, camera: null, raf: 0, root: null, pickables: [], people: [], drag: null, az: 0.72, el: null, ro: null };
+var S = { renderer: null, scene: null, camera: null, raf: 0, root: null, pickables: [], people: [], drag: null, az: 3.62, el: null, ro: null };
 
 function mat(color, opts) { return new THREE.MeshStandardMaterial(Object.assign({ color: color, roughness: 0.72, metalness: 0.05 }, opts || {})); }
 
@@ -308,7 +308,7 @@ window.Office3D = {
       var dx = e.clientX - last.x;
       if (Math.abs(dx) > 4) moved = true;
       S.az -= dx * 0.006;
-      S.az = Math.max(-0.15, Math.min(1.55, S.az));
+      S.az = Math.max(3.0, Math.min(4.3, S.az));
       last = { x: e.clientX, y: e.clientY };
       placeCamera();
     }
