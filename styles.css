@@ -396,3 +396,19 @@ main{padding-top:16px;padding-bottom:120px}
   #printRoot .paper{box-shadow:none;border-radius:0;padding:0;font-size:12px}
   #printRoot .paper .p-stamp{position:static;display:inline-block;margin-top:10px;transform:none}
 }
+
+
+/* ---------- وضع المكتب (شاشة كاملة) ---------- */
+body.office-mode main{position:fixed;inset:calc(56px + env(safe-area-inset-top)) 0 calc(66px + env(safe-area-inset-bottom)) 0;overflow:hidden;padding:0}
+.office-screen{position:absolute;inset:0}
+.office-canvas{position:absolute;inset:0;background:radial-gradient(700px 420px at 50% 0%, #12233c, #070d19 70%)}
+.office-hint{position:absolute;inset-inline:12px;bottom:56px;text-align:center;font-size:10.5px;color:#c7d5e6;background:rgba(8,16,28,.66);border:1px solid var(--line);border-radius:99px;padding:5px 10px;backdrop-filter:blur(6px);pointer-events:none}
+.office-chips{position:absolute;inset-inline:0;bottom:6px;display:flex;gap:6px;overflow-x:auto;padding:0 10px 2px;scrollbar-width:none}
+.office-chips::-webkit-scrollbar{display:none}
+.chip-person{display:inline-flex;align-items:center;gap:6px;background:rgba(10,18,32,.72);backdrop-filter:blur(8px)}
+.chip-person i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.office-load{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:12.5px}
+.tabbar-in.two{grid-template-columns:repeat(2,1fr);max-width:300px}
+.sheet-chat{display:flex;flex-direction:column;height:82vh;max-height:82vh}
+.sheet-chat .chat-body{flex:1;min-height:0;max-height:none}
+.chat-note{font-size:10px;color:var(--muted);text-align:center;padding:6px 2px}
