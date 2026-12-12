@@ -252,9 +252,10 @@ function fitCamera() {
 }
 
 function placeCamera() {
-  var r = 17, y = 17;
-  S.camera.position.set(Math.sin(S.az) * r, y, Math.cos(S.az) * r);
-  S.camera.lookAt(0, 1.25, 0.1);
+  var t = S.camTarget || { x: 0, y: 1.25, z: 0.1 };
+  var r = S.camTarget ? 14 : 17, y = S.camTarget ? 10 : 17;
+  S.camera.position.set(t.x + Math.sin(S.az) * r, y, t.z + Math.cos(S.az) * r);
+  S.camera.lookAt(t.x, t.y, t.z);
 }
 
 function tick() {
@@ -341,12 +342,12 @@ window.Office3D = {
     S.locked = true;
     S.camera.left = -halfW; S.camera.right = halfW; S.camera.top = halfH; S.camera.bottom = -halfH;
     S.camera.updateProjectionMatrix();
-    var r = 12, y = 9;
-    S.camera.position.set(v.x + Math.sin(S.az) * r, y, v.z + Math.cos(S.az) * r);
-    S.camera.lookAt(v.x, 1.15, v.z);
+    S.camTarget = { x: v.x, y: 1.0, z: v.z };
+    S.renderer.setSize(s.w, s.h, false);
+    placeCamera();
     return true;
   },
-  reset: function () { S.locked = false; fitCamera(); placeCamera(); },
+  reset: function () { S.locked = false; S.camTarget = null; fitCamera(); placeCamera(); },
   unmount: function () {
     if (S.raf) cancelAnimationFrame(S.raf);
     S.raf = 0;
