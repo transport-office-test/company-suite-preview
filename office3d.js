@@ -485,11 +485,6 @@ function build(members) {
       rug.position.set(GMX, 0.03, GMZ - 0.05); root.add(rug);
       var step = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.12, 0.45), mat(0x22304a, { roughness: 0.9 }));
       step.position.set(GMX, 0.06, GMZ + 0.95); root.add(step);
-      var gnp = namePlate(m.name, m.role);
-      gnp.position.set(GMX + 0.90, GY + 0.42, GMZ + 0.40);
-      gnp.rotation.set(-0.16, 0, 0);
-      gnp.renderOrder = 5;
-      PLATES.push(gnp);
       root.add(gnp);
       var gb = badge('gm', m.color); gb.scale.set(0.7, 0.7, 1); gb.position.set(GMX + 1.05, GY + 1.25, GMZ - 0.15); root.add(gb);
       var gp = person(m.color, { shirt: '#f4f7fb', tie: true });
@@ -507,8 +502,6 @@ function build(members) {
     np.rotation.set(-0.16, 0, 0);
     np.renderOrder = 5;
     root.add(np);
-    np.userData.plateFor = m.id;
-    PLATES.push(np);
     var bd = badge(m.id, m.color);
     bd.position.set(s.x + 0.72, 1.0, s.z + 0.3);
     root.add(bd);
@@ -766,27 +759,13 @@ function updateLabels() {
   if (S.labelsHidden) { S.people.forEach(function (p) { if (p.dom) p.dom.style.display = 'none'; }); return; }
   if (!_v) _v = new THREE.Vector3();
   var w = S.el.clientWidth || 360, h = S.el.clientHeight || 320;
-  S.people.forEach(function (q) { if (q.dom && (!S.hoverId || q.memberId !== S.hoverId)) q.dom.style.display = 'none'; });
-  var only = null;
-  if (S.hoverId) { S.people.forEach(function (q) { if (q.memberId === S.hoverId) only = q; }); }
-  if (!only) return;
-  if (only.dom) {
-    var bx = only.body || only.group;
-    if (bx) {
-      _v.set(0, 1.86, 0); bx.localToWorld(_v); _v.project(S.camera);
-      var hx = (_v.x * 0.5 + 0.5) * w, hy = (-_v.y * 0.5 + 0.5) * h;
-      only.dom.classList.add('full'); only.dom.classList.remove('mini');
-      only.dom.style.display = 'block';
-      only.dom.style.transform = 'translate(-50%,-100%) translate(' + hx.toFixed(1) + 'px,' + hy.toFixed(1) + 'px)';
-    }
-  }
-  return;
   var list = [];
   for (var i = 0; i < S.people.length; i++) {
     var p = S.people[i], bg = p.body || p.group;
     if (!bg) continue;
-    _v.set(0, 1.78, 0);
-    bg.localToWorld(_v);
+    var ax = (p.slot ? p.slot.x : 0), az2 = (p.slot ? p.slot.z : 0) + (p.gm ? 0.42 : 0.30);
+    _v.set(ax, (p.baseY || 0) + 0.92, az2);
+    if (S.root) S.root.localToWorld(_v); else bg.localToWorld(_v);
     _v.project(S.camera);
     if (_v.z > 1 || _v.z < -1) { if (p.dom) p.dom.style.display = 'none'; continue; }
     var sx = (_v.x * 0.5 + 0.5) * w, sy = (-_v.y * 0.5 + 0.5) * h;
@@ -806,7 +785,7 @@ function updateLabels() {
   for (var j = 0; j < list.length; j++) {
     var it = list[j], p2 = it.p, d = p2.dom;
     if (!d) continue;
-    var full = (j < 2) || (S.hoverId && S.hoverId === p2.memberId);
+    var full = true;
     var lw = full ? p2.wFull : p2.wMini, lh = full ? p2.hFull : p2.hMini;
     if (full) { d.classList.add('full'); d.classList.remove('mini'); }
     else { d.classList.add('mini'); d.classList.remove('full'); }
