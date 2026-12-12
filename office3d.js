@@ -283,7 +283,10 @@ function buildAvatar(gltf, rec, i, root, pickables) {
   rec.avatar = obj;
   rec.rig = rigOf(obj);
   var pk = PROP_KIND[rec.m.id];
-  if (pk) { rec.prop = makeProp(pk); g.add(rec.prop); placeProp(rec); }
+  if (pk) {
+    if (rec.rig.elbowR) rec.rig.elbowR.rotation.x = -1.0;   // الساعد يطلع قدام شوية: الحاجة تبقى مقفولة في الكف
+    rec.prop = makeProp(pk); g.add(rec.prop); placeProp(rec);
+  }
   pickables[i] = g;
   if (!S.avatarDebug) S.avatarDebug = obj;
 }
@@ -574,7 +577,7 @@ var WALK_MAX = 0;   // المشهد ساكن دلوقتي: مفيش حد يسي�
 S.walkers = 0;
 S.lastT = 0;
 
-var ARM_DOWN = 2.60;   // الإيد تنزل جنب الجسم طبيعي (مش T-pose)
+var ARM_DOWN = 3.25;   // الإيد تنزل جنب الجسم طبيعي (مش T-pose)
 function rigOf(obj) {
   var r = { legL: null, legR: null, armL: null, armR: null, head: null };
   obj.traverse(function (o) {
@@ -585,6 +588,8 @@ function rigOf(obj) {
     else if (/^UpperArm[._]?R$/i.test(o.name)) { if (!r.armR) r.armR = o; }
     else if (o.name === 'Head') r.head = o;
     else if (o.name === 'WristR') r.wrist = o;
+    else if (/^LowerArm[._]?R$/i.test(o.name)) r.elbowR = o;
+    else if (/^LowerArm[._]?L$/i.test(o.name)) r.elbowL = o;
     else if (/^(Index|Middle|Ring|Pinky|Thumb)[123][LR]$/.test(o.name)) { r.fingers = r.fingers || []; r.fingers.push(o); }
   });
   if (!r.armL || !r.armR) {
