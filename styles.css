@@ -412,3 +412,12 @@ body.office-mode main{position:fixed;inset:calc(56px + env(safe-area-inset-top))
 .sheet-chat{display:flex;flex-direction:column;height:82vh;max-height:82vh}
 .sheet-chat .chat-body{flex:1;min-height:0;max-height:none}
 .chat-note{font-size:10px;color:var(--muted);text-align:center;padding:6px 2px}
+
+/* لافتات المكتب فوق الكانفس — مفيش تراكب */
+.o3d-labels{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3}
+.o3d-label{position:absolute;left:0;top:0;display:none;padding:3px 9px;border-radius:999px;background:rgba(8,16,28,.88);border:1px solid #2dd4bf;box-shadow:0 2px 10px rgba(0,0,0,.45);white-space:nowrap;line-height:1.15;will-change:transform}
+.o3d-label b{display:block;font-size:12px;font-weight:700;color:#f2f7fd}
+.o3d-label i{display:block;font-size:10px;font-style:normal;color:#cfe3f7;opacity:.9}
+.o3d-label.mini{padding:2px 7px}
+.o3d-label.mini b{font-size:11px}
+.o3d-label.mini i{display:none}
