@@ -67,15 +67,15 @@ function person(color, opts) {
   buckle.position.set(0, 0.665, -0.141); g.add(buckle);
 
   // ---- صدر (قميص) + كتفين ----
-  var torso = new THREE.Mesh(new THREE.CylinderGeometry(0.186, 0.152, 0.56, 20), shirt);
-  torso.position.y = 0.95; torso.scale.z = 0.66; g.add(torso);
-  var chest = new THREE.Mesh(new THREE.SphereGeometry(0.19, 20, 14), shirt);
-  chest.position.y = 1.16; chest.scale.set(1.02, 0.52, 0.6); g.add(chest);
+  var torso = new THREE.Mesh(new THREE.CylinderGeometry(0.205, 0.152, 0.54, 20), shirt);
+  torso.position.y = 0.93; torso.scale.z = 0.66; g.add(torso);
+  var yoke = new THREE.Mesh(new THREE.SphereGeometry(0.2, 20, 14), shirt);
+  yoke.position.y = 1.135; yoke.scale.set(1, 0.36, 0.6); g.add(yoke);
 
   // ياقة على شكل V
   [-1, 1].forEach(function (s) {
     var lapel = new THREE.Mesh(new THREE.BoxGeometry(0.105, 0.032, 0.018), mat(shirtCol, { roughness: 0.5 }));
-    lapel.position.set(s * 0.045, 1.185, -0.088); lapel.rotation.z = s * 0.52; lapel.rotation.x = -0.25; g.add(lapel);
+    lapel.position.set(s * 0.048, 1.176, -0.083); lapel.rotation.z = s * 0.55; lapel.rotation.x = -0.22; g.add(lapel);
   });
 
   for (var b = 0; b < 4; b++) {
@@ -93,28 +93,30 @@ function person(color, opts) {
   // ---- دراعات: كتف + عضد + مرفق + ساعد + إيد ----
   [-1, 1].forEach(function (s) {
     var shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.072, 16, 12), shirt);
-    shoulder.position.set(s * 0.183, 1.145, 0); g.add(shoulder);
+    shoulder.position.set(s * 0.205, 1.13, 0); g.add(shoulder);
 
     var upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.052, 0.17, 6, 12), shirt);
-    upper.position.set(s * 0.202, 1.02, -0.028); upper.rotation.x = 0.14; upper.rotation.z = s * 0.07; g.add(upper);
+    upper.position.set(s * 0.218, 1.005, -0.028); upper.rotation.x = 0.14; upper.rotation.z = s * 0.07; g.add(upper);
 
-    var elbow = new THREE.Mesh(new THREE.SphereGeometry(0.052, 14, 12), shirt);
-    elbow.position.set(s * 0.212, 0.925, -0.06); g.add(elbow);
+    var elbow = new THREE.Mesh(new THREE.SphereGeometry(0.05, 14, 12), shirt);
+    elbow.position.set(s * 0.226, 0.905, -0.06); g.add(elbow);
 
-    var fore = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, 0.19, 6, 12), skin);
-    fore.position.set(s * 0.218, 0.865, -0.175); fore.rotation.x = 1.16; g.add(fore);
+    var fore = new THREE.Mesh(new THREE.CapsuleGeometry(0.046, 0.19, 6, 12), shirt);
+    fore.position.set(s * 0.23, 0.855, -0.175); fore.rotation.x = 1.16; g.add(fore);
+    var cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.03, 12), mat(shirtCol, { roughness: 0.5 }));
+    cuff.position.set(s * 0.232, 0.815, -0.275); cuff.rotation.x = 1.16; g.add(cuff);
 
     var hand = new THREE.Mesh(new THREE.BoxGeometry(0.072, 0.032, 0.115), skin);
-    hand.position.set(s * 0.222, 0.80, -0.30); hand.rotation.x = 0.08; g.add(hand);
+    hand.position.set(s * 0.234, 0.795, -0.315); hand.rotation.x = 0.08; g.add(hand);
     var thumb = new THREE.Mesh(new THREE.CapsuleGeometry(0.016, 0.045, 4, 8), skin);
-    thumb.position.set(s * 0.19, 0.80, -0.275); thumb.rotation.z = s * 0.9; g.add(thumb);
+    thumb.position.set(s * 0.202, 0.795, -0.29); thumb.rotation.z = s * 0.9; g.add(thumb);
   });
 
   // ---- رقبة + راس + وش ----
   var neck = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.055, 0.11, 14), skin);
   neck.position.y = 1.245; g.add(neck);
 
-  var head = new THREE.Mesh(new THREE.SphereGeometry(0.135, 26, 20), skin);
+  var head = new THREE.Mesh(new THREE.SphereGeometry(0.129, 26, 20), skin);
   head.scale.set(0.92, 1.08, 0.96); head.position.y = 1.372; g.add(head);
   var jaw = new THREE.Mesh(new THREE.SphereGeometry(0.105, 20, 16), skin);
   jaw.scale.set(0.86, 0.74, 0.92); jaw.position.set(0, 1.302, -0.012); g.add(jaw);
@@ -127,21 +129,21 @@ function person(color, opts) {
   var eyeM = mat(0x201a17, { roughness: 0.35 });
   [-1, 1].forEach(function (s) {
     var eye = new THREE.Mesh(new THREE.SphereGeometry(0.0145, 12, 10), eyeM);
-    eye.position.set(s * 0.048, 1.379, -0.116); eye.scale.set(1.15, 0.8, 0.55); g.add(eye);
+    eye.position.set(s * 0.048, 1.375, -0.112); eye.scale.set(1.15, 0.8, 0.55); g.add(eye);
     var brow = new THREE.Mesh(new THREE.BoxGeometry(0.044, 0.008, 0.009), mat(hairCol, { roughness: 0.9 }));
-    brow.position.set(s * 0.049, 1.403, -0.113); brow.rotation.z = s * 0.07; g.add(brow);
+    brow.position.set(s * 0.049, 1.398, -0.111); brow.rotation.z = s * 0.07; g.add(brow);
   });
-  var nose = new THREE.Mesh(new THREE.ConeGeometry(0.015, 0.036, 8), skin);
-  nose.rotation.x = Math.PI / 2; nose.position.set(0, 1.343, -0.126); g.add(nose);
-  var mouth = new THREE.Mesh(new THREE.BoxGeometry(0.046, 0.009, 0.008), mat(0x9a5a58, { roughness: 0.6 }));
-  mouth.position.set(0, 1.303, -0.121); g.add(mouth);
+  var nose = new THREE.Mesh(new THREE.ConeGeometry(0.013, 0.03, 8), skin);
+  nose.rotation.x = Math.PI / 2; nose.position.set(0, 1.345, -0.12); g.add(nose);
+  var mouth = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.01, 0.008), mat(0x8d4b4b, { roughness: 0.6 }));
+  mouth.position.set(0, 1.305, -0.117); g.add(mouth);
 
   // ---- شعر ----
   var hairM = mat(hairCol, { roughness: 0.95 });
-  var hair = new THREE.Mesh(new THREE.SphereGeometry(0.141, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.44), hairM);
-  hair.position.set(0, 1.378, 0.004); hair.scale.set(0.94, 1.06, 0.98); g.add(hair);
+  var hair = new THREE.Mesh(new THREE.SphereGeometry(0.134, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.36), hairM);
+  hair.position.set(0, 1.372, 0.004); hair.scale.set(0.96, 1.05, 1); g.add(hair);
   var hairBack = new THREE.Mesh(new THREE.SphereGeometry(0.112, 18, 14), hairM);
-  hairBack.position.set(0, 1.352, 0.055); hairBack.scale.set(1.06, 0.98, 0.9); g.add(hairBack);
+  hairBack.position.set(0, 1.345, 0.05); hairBack.scale.set(1.02, 0.95, 0.9); g.add(hairBack);
 
   var shadow = new THREE.Mesh(new THREE.CircleGeometry(0.4, 20), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.22 }));
   shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.012; g.add(shadow);
