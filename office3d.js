@@ -1,5 +1,7 @@
 /* مكتب مسار 3D — Three.js (isometric) */
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js';
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
 
 var S = { renderer: null, scene: null, camera: null, raf: 0, root: null, pickables: [], people: [], drag: null, az: 0.72, el: null, ro: null };
 
@@ -148,6 +150,79 @@ function person(color, opts) {
   return g;
 }
 
+var AVATAR_URL = 'business-man.glb?v=1';
+var SHIRTS = { acc: 0xf4f8fd, pm: 0xd9e6f7, con: 0xf7e6d2, cli: 0xe4efe1, ops: 0xe6e2f7, sup: 0xf9e2e8 };
+
+function tintAvatar(obj, member) {
+  var shirt = new THREE.Color(SHIRTS[member.id] || 0xf4f8fd);
+  obj.traverse(function (o) {
+    if (!o.isMesh) return;
+    function fix(m) {
+      var c = m.clone();
+      if (c.name === 'White') { c.color = shirt; }
+      else if (c.name === 'Suit' || c.name === 'Black') { c.color = new THREE.Color(0x232d3d); }
+      else if (c.name === 'Tie') { c.color = new THREE.Color(member.id === 'acc' ? 0x1d3557 : 0x2f3d52); }
+      return c;
+    }
+    o.material = Array.isArray(o.material) ? o.material.map(fix) : fix(o.material);
+    o.frustumCulled = false;
+  });
+}
+
+function seatAvatar(obj) {
+  var b = {};
+  obj.traverse(function (o) { if (o.isBone) b[o.name] = o; });
+  function rot(n, x) { if (b[n] && typeof x === 'number') b[n].rotation.x = x; }
+  rot('UpperLeg.L', -1.45); rot('UpperLeg.R', -1.45);
+  rot('LowerLeg.L', 1.5); rot('LowerLeg.R', 1.5);
+  rot('Foot.L', -0.08); rot('Foot.R', -0.08);
+  rot('UpperArm.L', -0.62); rot('UpperArm.R', -0.62);
+  rot('LowerArm.L', -0.55); rot('LowerArm.R', -0.55);
+  if (b['UpperArm.L']) b['UpperArm.L'].rotation.z = 0.1;
+  if (b['UpperArm.R']) b['UpperArm.R'].rotation.z = -0.1;
+}
+
+function placeAvatar(obj, group) {
+  obj.updateMatrixWorld(true);
+  var box = new THREE.Box3().setFromObject(obj);
+  obj.position.y += -box.min.y;
+  obj.updateMatrixWorld(true);
+  var hips = null;
+  obj.traverse(function (o) { if (o.isBone && o.name === 'Hips') hips = o; });
+  if (hips) {
+    var wp = new THREE.Vector3(); hips.getWorldPosition(wp);
+    var gp = new THREE.Vector3(); group.getWorldPosition(gp);
+    obj.position.z += (0.17 - (wp.z - gp.z));
+  }
+  obj.updateMatrixWorld(true);
+}
+
+function loadAvatars(people, root, pickables) {
+  new GLTFLoader().load(AVATAR_URL, function (gltf) {
+    people.forEach(function (rec, i) {
+      var obj = skClone(gltf.scene);
+      obj.rotation.y = Math.PI;
+      tintAvatar(obj, rec.m);
+      var b0 = new THREE.Box3().setFromObject(obj);
+      var h0 = Math.max(0.01, b0.max.y - b0.min.y);
+      obj.scale.setScalar(1.72 / h0);
+      seatAvatar(obj);
+      var g = new THREE.Group();
+      g.position.set(rec.slot.x, 0, rec.slot.z + 0.72);
+      g.userData.memberId = rec.memberId;
+      g.add(obj);
+      root.add(g);
+      placeAvatar(obj, g);
+      if (rec.group && rec.group.parent) rec.group.parent.remove(rec.group);
+      rec.body = g;
+      rec.avatar = obj;
+      pickables[i] = g;
+    });
+    S.avatarReady = true;
+    S.avatarDebug = people[0] && people[0].avatar;
+  }, undefined, function () { /* keep the built-in figures if the model cannot load */ });
+}
+
 function desk() {
   var g = new THREE.Group();
   var top = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.09, 1.0), mat(0xd9e2ec, { roughness: 0.5 }));
@@ -239,7 +314,7 @@ function build(members) {
     lb.position.set(s.x, 2.15, s.z + 0.6);
     root.add(lb);
     pickables.push(p);
-    people.push({ group: p, base: p.position.y, phase: i * 1.3, memberId: m.id, label: lb, row: i < 4 ? 'back' : 'front' });
+    people.push({ group: p, base: p.position.y, phase: i * 1.3, memberId: m.id, label: lb, row: i < 4 ? 'back' : 'front', slot: s, m: m });
   });
 
   [[-5.0, 3.4], [5.0, 3.4], [5.2, -3.6], [-5.2, -3.6]].forEach(function (p) {
@@ -251,6 +326,7 @@ function build(members) {
   var wire = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.1, 6), mat(0x2a3546));
   wire.position.set(0, 4.4, 0); root.add(wire);
 
+  loadAvatars(people, root, pickables);
   return { scene: scene, pickables: pickables, people: people, root: root };
 }
 
@@ -281,7 +357,8 @@ function tick() {
   S.raf = requestAnimationFrame(tick);
   var t = performance.now() / 1000;
   S.people.forEach(function (p) {
-    p.group.position.y = p.base + Math.sin(t * 1.4 + p.phase) * 0.025;
+    var bg = p.body || p.group;
+    bg.position.y = (p.body ? 0 : p.base) + Math.sin(t * 1.4 + p.phase) * 0.02;
   });
   S.renderer.render(S.scene, S.camera);
 }
@@ -370,6 +447,7 @@ window.Office3D = {
     return true;
   },
   setAz: function (a) { S.az = a; placeCamera(); },
+  bone: function (n, x, z) { if (!S.avatarDebug) return false; var b = null; S.avatarDebug.traverse(function (o) { if (o.isBone && o.name === n) b = o; }); if (!b) return false; if (typeof x === 'number') b.rotation.x = x; if (typeof z === 'number') b.rotation.z = z; return true; },
   reset: function () { S.az = 0.72; S.locked = false; S.camTarget = null; S.people.forEach(function (q) { if (q.label) q.label.visible = true; }); fitCamera(); placeCamera(); },
   unmount: function () {
     if (S.raf) cancelAnimationFrame(S.raf);
