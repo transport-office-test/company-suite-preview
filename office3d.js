@@ -219,6 +219,17 @@ function avatarBuffer() {
   return new Response(stream).arrayBuffer();
 }
 
+function alignAvatar(obj, g) {
+  obj.updateMatrixWorld(true);
+  var footL = boneOf(obj, 'Foot.L'), hips = boneOf(obj, 'Hips');
+  if (!footL || !hips) return false;
+  obj.position.y -= (wp(footL).y - 0);
+  obj.updateMatrixWorld(true);
+  obj.position.z -= (wp(hips).z - (g.position.z + 0.2));
+  obj.updateMatrixWorld(true);
+  return true;
+}
+
 function buildAvatar(gltf, rec, i, root, pickables) {
   var obj = skClone(gltf.scene);
   obj.rotation.y = Math.PI;
@@ -240,12 +251,7 @@ function buildAvatar(gltf, rec, i, root, pickables) {
   obj.updateMatrixWorld(true);
 
   seatAvatar(obj);
-  obj.updateMatrixWorld(true);
-
-  obj.position.y -= (wp(footL).y - 0);
-  obj.updateMatrixWorld(true);
-  obj.position.z -= (wp(hips).z - (g.position.z + 0.2));
-  obj.updateMatrixWorld(true);
+  alignAvatar(obj, g);
 
   if (rec.group && rec.group.parent) rec.group.parent.remove(rec.group);
   rec.body = g;
@@ -429,7 +435,7 @@ window.Office3D = {
     this.unmount();
     S.el = el;
     var built = build(members);
-    S.scene = built.scene; S.pickables = built.pickables; S.people = built.people;
+    S.scene = built.scene; S.pickables = built.pickables; S.people = built.people; S.root = built.root; S.root = built.root;
     S.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
     S.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     S.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -492,6 +498,9 @@ window.Office3D = {
     return true;
   },
   setAz: function (a) { S.az = a; placeCamera(); },
+  enableAvatar: function () { if (!S.root) return 'no-root'; loadAvatars(S.people, S.root, S.pickables); return 'started'; },
+  align: function () { var n = 0; S.people.forEach(function (p) { if (p.avatar && p.body && alignAvatar(p.avatar, p.body)) n++; }); return n; },
+  bones: function () { if (!S.avatarDebug) return []; var out = []; S.avatarDebug.traverse(function (o) { if (o.isBone) out.push(o.name); }); return out; },
   bone: function (n, x, z) { if (!S.avatarDebug) return false; var b = null; S.avatarDebug.traverse(function (o) { if (o.isBone && o.name === n) b = o; }); if (!b) return false; if (typeof x === 'number') b.rotation.x = x; if (typeof z === 'number') b.rotation.z = z; return true; },
   reset: function () { S.az = 0.72; S.locked = false; S.camTarget = null; S.people.forEach(function (q) { if (q.label) q.label.visible = true; }); fitCamera(); placeCamera(); },
   unmount: function () {
