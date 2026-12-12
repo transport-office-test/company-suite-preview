@@ -150,8 +150,7 @@ function person(color, opts) {
   return g;
 }
 
-var AVATAR_B64 = 'window.__AVATAR_GLB_GZ__';
-var USE_AVATAR = false; // الأفاتار الحقيقي لسه بيتظبط (القعدة والمقاس) — شغّله لما يخلص
+var USE_AVATAR = true; // أفاتار إنساني حقيقي (Quaternius - CC0) — واقف ورا مكتبه
 var SHIRTS = { acc: 0xf4f8fd, pm: 0xd9e6f7, con: 0xf7e6d2, cli: 0xe4efe1, ops: 0xe6e2f7, sup: 0xf9e2e8 };
 
 function tintAvatar(obj, member) {
@@ -161,53 +160,13 @@ function tintAvatar(obj, member) {
     function fix(m) {
       var c = m.clone();
       if (c.name === 'White') { c.color = shirt; }
-      else if (c.name === 'Suit' || c.name === 'Black') { c.color = new THREE.Color(0x232d3d); }
-      else if (c.name === 'Tie') { c.color = new THREE.Color(member.id === 'acc' ? 0x1d3557 : 0x2f3d52); }
+      else if (c.name === 'Suit' || c.name === 'Black') { c.color = new THREE.Color(0x2b3a52); }
+      else if (c.name === 'Tie') { c.color = new THREE.Color(member.id === 'acc' ? 0x1d3557 : 0x33425c); }
       return c;
     }
     o.material = Array.isArray(o.material) ? o.material.map(fix) : fix(o.material);
     o.frustumCulled = false;
   });
-}
-
-function seatAvatar(obj) {
-  function rot(n, x, z) {
-    var b = boneOf(obj, n);
-    if (!b) return;
-    if (typeof x === 'number') b.rotation.x = x;
-    if (typeof z === 'number') b.rotation.z = z;
-  }
-  rot('UpperLeg.L', -1.45, 0.05); rot('UpperLeg.R', -1.45, -0.05);
-  rot('LowerLeg.L', 1.5); rot('LowerLeg.R', 1.5);
-  rot('Foot.L', -0.08); rot('Foot.R', -0.08);
-  rot('UpperArm.L', -0.62, 0.12); rot('UpperArm.R', -0.62, -0.12);
-  rot('LowerArm.L', -0.55); rot('LowerArm.R', -0.55);
-}
-
-function normName(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
-
-function boneOf(obj, name) {
-  var want = normName(name), b = null;
-  obj.traverse(function (o) { if (!b && (o.isBone || o.type === 'Bone') && normName(o.name) === want) b = o; });
-  return b;
-}
-function wp(o) { var v = new THREE.Vector3(); o.getWorldPosition(v); return v; }
-
-function fitAvatar(obj, group) {
-  var head = boneOf(obj, 'Head'), hips = boneOf(obj, 'Hips');
-  var footL = boneOf(obj, 'Foot.L'), footR = boneOf(obj, 'Foot.R');
-  if (!head || !hips || !footL) return false;
-  obj.updateMatrixWorld(true);
-  var d = Math.abs(wp(head).y - wp(footL).y);
-  if (!d) return false;
-  obj.scale.multiplyScalar(0.92 / d);
-  obj.updateMatrixWorld(true);
-  var fy = Math.min(wp(footL).y, footR ? wp(footR).y : Infinity);
-  obj.position.y += (group.position.y - fy);
-  obj.updateMatrixWorld(true);
-  obj.position.z += (group.position.z + 0.2 - wp(hips).z);
-  obj.updateMatrixWorld(true);
-  return true;
 }
 
 function avatarBuffer() {
@@ -219,20 +178,9 @@ function avatarBuffer() {
   return new Response(stream).arrayBuffer();
 }
 
-function alignAvatar(obj, g) {
-  obj.updateMatrixWorld(true);
-  var footL = boneOf(obj, 'Foot.L'), hips = boneOf(obj, 'Hips');
-  if (!footL || !hips) return false;
-  obj.position.y -= (wp(footL).y - 0);
-  obj.updateMatrixWorld(true);
-  obj.position.z -= (wp(hips).z - (g.position.z + 0.2));
-  obj.updateMatrixWorld(true);
-  return true;
-}
-
 function buildAvatar(gltf, rec, i, root, pickables) {
   var obj = skClone(gltf.scene);
-  obj.rotation.y = Math.PI;
+  obj.rotation.y = Math.PI; // يواجه المكتب
   tintAvatar(obj, rec.m);
   var g = new THREE.Group();
   g.position.set(rec.slot.x, 0, rec.slot.z + 0.72);
@@ -240,19 +188,6 @@ function buildAvatar(gltf, rec, i, root, pickables) {
   g.add(obj);
   root.add(g);
   root.updateMatrixWorld(true);
-  obj.updateMatrixWorld(true);
-
-  var head = boneOf(obj, 'Head'), hips = boneOf(obj, 'Hips'), footL = boneOf(obj, 'Foot.L');
-  if (!head || !hips || !footL) throw new Error('bones missing');
-
-  var d = Math.abs(wp(head).y - wp(footL).y);
-  if (!d || !isFinite(d)) throw new Error('bad measure ' + d);
-  obj.scale.multiplyScalar(0.92 / d);
-  obj.updateMatrixWorld(true);
-
-  seatAvatar(obj);
-  alignAvatar(obj, g);
-
   if (rec.group && rec.group.parent) rec.group.parent.remove(rec.group);
   rec.body = g;
   rec.avatar = obj;
@@ -499,7 +434,7 @@ window.Office3D = {
   },
   setAz: function (a) { S.az = a; placeCamera(); },
   enableAvatar: function () { if (!S.root) return 'no-root'; loadAvatars(S.people, S.root, S.pickables); return 'started'; },
-  align: function () { var n = 0; S.people.forEach(function (p) { if (p.avatar && p.body && alignAvatar(p.avatar, p.body)) n++; }); return n; },
+  align: function () { var n = 0; S.people.forEach(function (p) { if (p.avatar) n++; }); return n; },
   bones: function () { if (!S.avatarDebug) return []; var out = []; S.avatarDebug.traverse(function (o) { if (o.isBone) out.push(o.name); }); return out; },
   bone: function (n, x, z) { if (!S.avatarDebug) return false; var b = null; S.avatarDebug.traverse(function (o) { if (o.isBone && o.name === n) b = o; }); if (!b) return false; if (typeof x === 'number') b.rotation.x = x; if (typeof z === 'number') b.rotation.z = z; return true; },
   reset: function () { S.az = 0.72; S.locked = false; S.camTarget = null; S.people.forEach(function (q) { if (q.label) q.label.visible = true; }); fitCamera(); placeCamera(); },
