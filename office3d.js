@@ -334,13 +334,19 @@ function namePlate(name, role) {
 
 function desk(screenColor) {
   var g = new THREE.Group();
-  var top = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.09, 1.0), mat(0xd9e2ec, { roughness: 0.5 }));
-  top.position.y = 0.74; g.add(top);
-  var wood = mat(0x8a6a4f, { roughness: 0.8 });
-  [[-0.86, -0.42], [0.86, -0.42], [-0.86, 0.42], [0.86, 0.42]].forEach(function (p) {
-    var leg = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.74, 0.09), wood);
-    leg.position.set(p[0], 0.37, p[1]); g.add(leg);
+  var top = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.06, 1.0), mat(0xe7edf5, { roughness: 0.42, metalness: 0.08 }));
+  top.position.y = 0.75; g.add(top);
+  // حرف معدني رفيع تحت السطح: شكل أنضف من البلوك الأبيض
+  var edge = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.035, 0.96), mat(0x8f9db2, { roughness: 0.35, metalness: 0.55 }));
+  edge.position.y = 0.705; g.add(edge);
+  var steel = mat(0x39445a, { roughness: 0.45, metalness: 0.5 });
+  [[-0.84, -0.40], [0.84, -0.40], [-0.84, 0.40], [0.84, 0.40]].forEach(function (p) {
+    var leg = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.028, 0.71, 10), steel);
+    leg.position.set(p[0], 0.355, p[1]); g.add(leg);
   });
+  var rail = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.05, 0.05), steel);
+  rail.position.set(0, 0.12, 0.40); g.add(rail);
+  var rail2 = rail.clone(); rail2.position.z = -0.40; g.add(rail2);
   var monitor = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.48, 0.05), mat(0x141c2b));
   monitor.position.set(0, 1.06, -0.24); monitor.rotation.x = -0.1; g.add(monitor);
   var screen = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.4), new THREE.MeshBasicMaterial({ color: (screenColor || 0x2dd4bf) }));
@@ -366,14 +372,21 @@ function plant() {
 
 function chair() {
   var g = new THREE.Group();
-  var seat = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.07, 0.5), mat(0x2a3546));
+  var uph = mat(0x2f3b52, { roughness: 0.85 });
+  var seat = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.24, 0.09, 16), uph);
   seat.position.y = 0.45; g.add(seat);
-  var back = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.07), mat(0x33415a));
-  back.position.set(0, 0.7, 0.24); g.add(back);
-  var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.42, 8), mat(0x1b2434));
-  pole.position.y = 0.22; g.add(pole);
-  var base = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.04, 12), mat(0x1b2434));
-  base.position.y = 0.03; g.add(base);
+  var back = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.46, 0.07), uph);
+  back.position.set(0, 0.72, 0.23); back.rotation.x = 0.12; g.add(back);
+  var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.40, 10), mat(0x2b3446, { metalness: 0.5, roughness: 0.4 }));
+  pole.position.y = 0.24; g.add(pole);
+  var base = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.06, 10), mat(0x2b3446, { metalness: 0.5, roughness: 0.4 }));
+  base.position.y = 0.05; g.add(base);
+  for (var a = 0; a < 5; a++) {
+    var arm = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.03, 0.05), mat(0x2b3446, { metalness: 0.5, roughness: 0.45 }));
+    var th = a * Math.PI * 2 / 5;
+    arm.position.set(Math.cos(th) * 0.13, 0.05, Math.sin(th) * 0.13);
+    arm.rotation.y = -th; g.add(arm);
+  }
   return g;
 }
 
@@ -440,6 +453,8 @@ function build(members) {
   scene.add(d1);
   var fill = new THREE.DirectionalLight(0x9fc0ff, 0.35); fill.position.set(-6, 5, 7); scene.add(fill);
   var d2 = new THREE.DirectionalLight(0x2dd4bf, 0.55); d2.position.set(-8, 6, -6); scene.add(d2);
+  // إضاءة دافئة خفيفة فوق نص الغرفة: بترفع الإحساس وتفصل الأشخاص عن الأرض
+  var warm = new THREE.PointLight(0xffe6c4, 0.45, 12, 2); warm.position.set(0.5, 4.6, 1.2); scene.add(warm);
 
   var root = new THREE.Group(); root.rotation.y = Math.PI / 2; scene.add(root);
 
