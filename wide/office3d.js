@@ -482,7 +482,7 @@ function build(members) {
   // إضاءة دافئة خفيفة فوق نص الغرفة: بترفع الإحساس وتفصل الأشخاص عن الأرض
   var warm = new THREE.PointLight(0xffe6c4, 0.45, 12, 2); warm.position.set(0.5, 4.6, 1.2); scene.add(warm);
 
-  var root = new THREE.Group(); root.rotation.y = 0.44; scene.add(root);
+  var root = new THREE.Group(); root.rotation.y = 0.72; scene.add(root);
 
   var floor = new THREE.Mesh(new THREE.BoxGeometry(15.0, 0.3, 10.0), mat(0x17233a, { roughness: 0.95 }));
   floor.position.y = -0.15; root.add(floor);
