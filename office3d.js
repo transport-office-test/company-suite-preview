@@ -537,11 +537,30 @@ function fitCamera() {
   if (!S.camera || !S.el || S.locked) return;
   var s = sizeOf(S.el);
   var aspect = s.w / s.h;
-  var halfH = Math.max(5.2, 5.9 / aspect), halfW = halfH * aspect;
-  S.camera.left = -halfW; S.camera.right = halfW;
-  S.camera.top = halfH; S.camera.bottom = -halfH;
-  S.camera.updateProjectionMatrix();
   S.renderer.setSize(s.w, s.h, false);
+  placeCamera();
+  S.camera.updateMatrixWorld(true);
+  var halfH = 5.2, halfW = halfH * aspect, cx = 0, cy = 0;
+  var box = null;
+  try { box = new THREE.Box3().setFromObject(S.root || S.scene); } catch (e) { box = null; }
+  if (box && isFinite(box.min.x) && !box.isEmpty()) {
+    var inv = new THREE.Matrix4().copy(S.camera.matrixWorld).invert();
+    var mn = box.min, mx = box.max, v = new THREE.Vector3();
+    var minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+    for (var i = 0; i < 8; i++) {
+      v.set(i & 1 ? mx.x : mn.x, i & 2 ? mx.y : mn.y, i & 4 ? mx.z : mn.z);
+      v.applyMatrix4(inv);
+      if (v.x < minX) minX = v.x; if (v.x > maxX) maxX = v.x;
+      if (v.y < minY) minY = v.y; if (v.y > maxY) maxY = v.y;
+    }
+    cx = (minX + maxX) / 2; cy = (minY + maxY) / 2;
+    halfW = (maxX - minX) / 2 * 1.06 + 0.25;
+    halfH = (maxY - minY) / 2 * 1.06 + 0.25;
+    if (halfW / halfH < aspect) halfW = halfH * aspect; else halfH = halfW / aspect;
+  }
+  S.camera.left = cx - halfW; S.camera.right = cx + halfW;
+  S.camera.top = cy + halfH; S.camera.bottom = cy - halfH;
+  S.camera.updateProjectionMatrix();
 }
 
 function placeCamera() {
