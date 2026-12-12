@@ -26,7 +26,7 @@ function label(text, sub) {
   var tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
-  sp.scale.set(1.5, 0.47, 1);
+  sp.scale.set(1.75, 0.55, 1);
   return sp;
 }
 
@@ -119,27 +119,27 @@ function build(members) {
 
   var root = new THREE.Group(); scene.add(root);
 
-  var floor = new THREE.Mesh(new THREE.BoxGeometry(13, 0.3, 10.5), mat(0x17233a, { roughness: 0.95 }));
+  var floor = new THREE.Mesh(new THREE.BoxGeometry(11.5, 0.3, 8.6), mat(0x17233a, { roughness: 0.95 }));
   floor.position.y = -0.15; root.add(floor);
 
   var rug = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.04, 4.4), mat(0x1f3350, { roughness: 1 }));
   rug.position.set(0, 0.02, 0.4); root.add(rug);
 
   var wallMat = mat(0x121d31, { roughness: 0.95 });
-  var back = new THREE.Mesh(new THREE.BoxGeometry(13, 5, 0.3), wallMat);
-  back.position.set(0, 2.5, -5.1); root.add(back);
-  var side = new THREE.Mesh(new THREE.BoxGeometry(0.3, 5, 10.5), wallMat);
-  side.position.set(-6.35, 2.5, 0); root.add(side);
+  var back = new THREE.Mesh(new THREE.BoxGeometry(11.5, 5, 0.3), wallMat);
+  back.position.set(0, 2.5, -4.2); root.add(back);
+  var side = new THREE.Mesh(new THREE.BoxGeometry(0.3, 5, 8.6), wallMat);
+  side.position.set(-5.6, 2.5, 0); root.add(side);
 
   var win = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.9), new THREE.MeshBasicMaterial({ color: 0x2b5f8f }));
-  win.position.set(1.6, 3.1, -4.93); root.add(win);
+  win.position.set(1.4, 3.1, -4.03); root.add(win);
   var winFrame = new THREE.Mesh(new THREE.BoxGeometry(3.6, 2.1, 0.08), mat(0x0e1726));
-  winFrame.position.set(1.6, 3.1, -5.0); root.add(winFrame);
+  winFrame.position.set(1.4, 3.1, -4.1); root.add(winFrame);
 
   var pickables = [], people = [];
   var slots = [
-    { x: -4.1, z: -3.1 }, { x: -1.4, z: -3.1 }, { x: 1.4, z: -3.1 }, { x: 4.1, z: -3.1 },
-    { x: -4.1, z: 1.6 }
+    { x: -3.4, z: -2.3 }, { x: -1.15, z: -2.3 }, { x: 1.15, z: -2.3 }, { x: 3.4, z: -2.3 },
+    { x: 0, z: 1.5 }
   ];
   members.forEach(function (m, i) {
     var s = slots[i] || { x: 0, z: 0 };
@@ -157,7 +157,7 @@ function build(members) {
     people.push({ group: p, base: p.position.y, phase: i * 1.3, memberId: m.id });
   });
 
-  [[-5.6, 4.2], [5.6, 4.2], [5.9, -4.4], [-5.9, -4.4]].forEach(function (p) {
+  [[-5.0, 3.4], [5.0, 3.4], [5.2, -3.6], [-5.2, -3.6]].forEach(function (p) {
     var pl = plant(); pl.position.set(p[0], 0, p[1]); root.add(pl);
   });
 
@@ -178,7 +178,7 @@ function fitCamera() {
   if (!S.camera || !S.el) return;
   var s = sizeOf(S.el);
   var aspect = s.w / s.h;
-  var halfH = 6.4, halfW = halfH * aspect;
+  var halfH = 7.3, halfW = halfH * aspect;
   S.camera.left = -halfW; S.camera.right = halfW;
   S.camera.top = halfH; S.camera.bottom = -halfH;
   S.camera.updateProjectionMatrix();
@@ -186,9 +186,9 @@ function fitCamera() {
 }
 
 function placeCamera() {
-  var r = 22, y = 15;
+  var r = 21, y = 13.5;
   S.camera.position.set(Math.sin(S.az) * r, y, Math.cos(S.az) * r);
-  S.camera.lookAt(0, 0.9, -0.4);
+  S.camera.lookAt(0, 1.0, -1.0);
 }
 
 function tick() {
