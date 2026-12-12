@@ -150,7 +150,7 @@ function person(color, opts) {
   return g;
 }
 
-var AVATAR_URL = 'business-man.glb?v=1';
+var AVATAR_B64 = 'window.__AVATAR_GLB_GZ__';
 var SHIRTS = { acc: 0xf4f8fd, pm: 0xd9e6f7, con: 0xf7e6d2, cli: 0xe4efe1, ops: 0xe6e2f7, sup: 0xf9e2e8 };
 
 function tintAvatar(obj, member) {
@@ -197,8 +197,18 @@ function placeAvatar(obj, group) {
   obj.updateMatrixWorld(true);
 }
 
+function avatarBuffer() {
+  var b64 = window.__AVATAR_GLB_GZ__ || '';
+  if (!b64 || !window.DecompressionStream) return Promise.reject(new Error('avatar data missing'));
+  var raw = atob(b64), bytes = new Uint8Array(raw.length);
+  for (var i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+  var stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+  return new Response(stream).arrayBuffer();
+}
+
 function loadAvatars(people, root, pickables) {
-  new GLTFLoader().load(AVATAR_URL, function (gltf) {
+  avatarBuffer().then(function (buf) {
+    new GLTFLoader().parse(buf, '', function (gltf) {
     people.forEach(function (rec, i) {
       var obj = skClone(gltf.scene);
       obj.rotation.y = Math.PI;
@@ -220,7 +230,8 @@ function loadAvatars(people, root, pickables) {
     });
     S.avatarReady = true;
     S.avatarDebug = people[0] && people[0].avatar;
-  }, undefined, function () { /* keep the built-in figures if the model cannot load */ });
+    }, function () { /* keep the built-in figures if the model cannot be parsed */ });
+  }).catch(function () { /* keep the built-in figures if the data is missing */ });
 }
 
 function desk() {
