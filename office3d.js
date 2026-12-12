@@ -426,6 +426,7 @@ function glowTexture() {
 }
 
 function build(members) {
+  PLATES = [];
   var scene = new THREE.Scene();
   scene.background = new THREE.Color(0x0a1220);
   scene.fog = new THREE.Fog(0x0a1220, 26, 46);
@@ -485,9 +486,10 @@ function build(members) {
       var step = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.12, 0.45), mat(0x22304a, { roughness: 0.9 }));
       step.position.set(GMX, 0.06, GMZ + 0.95); root.add(step);
       var gnp = namePlate(m.name, m.role);
-      gnp.position.set(GMX + 1.08, GY + 0.5, GMZ + 0.42);
+      gnp.position.set(GMX + 0.90, GY + 0.42, GMZ + 0.40);
       gnp.rotation.set(-0.16, 0, 0);
       gnp.renderOrder = 5;
+      PLATES.push(gnp);
       root.add(gnp);
       var gb = badge('gm', m.color); gb.scale.set(0.7, 0.7, 1); gb.position.set(GMX + 1.05, GY + 1.25, GMZ - 0.15); root.add(gb);
       var gp = person(m.color, { shirt: '#f4f7fb', tie: true });
@@ -501,11 +503,12 @@ function build(members) {
     var s = slots[i] || { x: 0, z: 0 };
     var d = desk(m.color); d.position.set(s.x, 0, s.z); root.add(d);
     var np = namePlate(m.name, m.role);
-    np.position.set(s.x + 1.02, 0.92, s.z + 0.40);
+    np.position.set(s.x + 0.80, 0.90, s.z + 0.34);
     np.rotation.set(-0.16, 0, 0);
     np.renderOrder = 5;
     root.add(np);
     np.userData.plateFor = m.id;
+    PLATES.push(np);
     var bd = badge(m.id, m.color);
     bd.position.set(s.x + 0.72, 1.0, s.z + 0.3);
     root.add(bd);
@@ -559,6 +562,7 @@ function placeCamera() {
 /* ---------- حركة الموظفين في المكتب ---------- */
 var CORR = -0.35;
 var WALK_SPEED = 0.8;
+var PLATES = [];
 var WALK_MAX = 0;   // المشهد ساكن دلوقتي: مفيش حد يسيب مكتبه
 S.walkers = 0;
 S.lastT = 0;
@@ -873,6 +877,12 @@ function tick() {
     if (pool.length) startWalk(pool[Math.floor(Math.random() * pool.length)], t);
     S.nextVisit = t + 18 + Math.random() * 14;
   } else if (t > S.nextVisit) { S.nextVisit = t + 4; }
+  var vw = (S.el && S.el.clientWidth) || 360;
+  var k = vw < 560 ? 2.05 : (vw < 820 ? 1.4 : 1);
+  for (var pi = 0; pi < PLATES.length; pi++) {
+    PLATES[pi].rotation.y = S.az - Math.PI / 2;
+    PLATES[pi].scale.setScalar(k);
+  }
   S.renderer.render(S.scene, S.camera);
   updateLabels();
 }
