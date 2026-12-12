@@ -70,20 +70,27 @@ function badge(kind, color) {
   return sp;
 }
 
-function label(text) {
+var SYSTEM_SHORT = {
+  acc: 'الأسطول', pm: 'مسار', con: 'سجل الوردية', cli: 'طلبات النقل', ops: 'الخطوط', sup: 'دعم فني'
+};
+
+function label(text, sub, color) {
   var c = document.createElement('canvas');
-  c.width = 512; c.height = 140;
+  c.width = 512; c.height = 200;
   var x = c.getContext('2d');
-  x.clearRect(0, 0, 512, 140);
-  x.fillStyle = 'rgba(8,16,28,.88)';
-  roundRect(x, 8, 8, 496, 124, 40); x.fill();
+  x.clearRect(0, 0, 512, 200);
+  x.fillStyle = 'rgba(8,16,28,.9)';
+  roundRect(x, 8, 8, 496, 184, 44); x.fill();
+  x.strokeStyle = color || '#2dd4bf'; x.lineWidth = 4; roundRect(x, 8, 8, 496, 184, 44); x.stroke();
   x.direction = 'rtl'; x.textAlign = 'center'; x.textBaseline = 'middle';
-  x.fillStyle = '#f1f6fc'; x.font = '600 96px "IBM Plex Sans Arabic", system-ui, sans-serif';
+  x.fillStyle = '#f2f7fd'; x.font = '600 84px "IBM Plex Sans Arabic", system-ui, sans-serif';
   x.fillText(text, 256, 74);
+  x.fillStyle = color || '#9fe8dd'; x.font = '500 44px "IBM Plex Sans Arabic", system-ui, sans-serif';
+  x.fillText(sub || '', 256, 150);
   var tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
-  sp.scale.set(2.0, 0.55, 1);
+  sp.scale.set(2.1, 0.82, 1);
   return sp;
 }
 
@@ -372,8 +379,8 @@ function build(members) {
     p.rotation.y = Math.PI;
     p.userData.memberId = m.id;
     root.add(p);
-    var lb = label(m.name);
-    lb.position.set(s.x, 2.3, s.z + 0.62);
+    var lb = label(m.name, SYSTEM_SHORT[m.id] || '', m.color);
+    lb.position.set(s.x, 2.55, s.z + 0.62);
     root.add(lb);
     pickables.push(p);
     people.push({ group: p, base: p.position.y, phase: i * 1.3, memberId: m.id, label: lb, row: i < 4 ? 'back' : 'front', slot: s, m: m });
