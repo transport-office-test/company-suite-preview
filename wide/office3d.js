@@ -482,7 +482,7 @@ function build(members) {
   // إضاءة دافئة خفيفة فوق نص الغرفة: بترفع الإحساس وتفصل الأشخاص عن الأرض
   var warm = new THREE.PointLight(0xffe6c4, 0.45, 12, 2); warm.position.set(0.5, 4.6, 1.2); scene.add(warm);
 
-  var root = new THREE.Group(); root.rotation.y = 0.72; scene.add(root);
+  var root = new THREE.Group(); root.rotation.y = 0.44; scene.add(root);
 
   var floor = new THREE.Mesh(new THREE.BoxGeometry(15.0, 0.3, 10.0), mat(0x17233a, { roughness: 0.95 }));
   floor.position.y = -0.15; root.add(floor);
@@ -611,7 +611,7 @@ function fitCamera() {
     cx = (minX + maxX) / 2; cy = (minY + maxY) / 2;
     var rw = (maxX - minX) / 2, rh = (maxY - minY) / 2;
     var need = Math.max(rh, rw / aspect);   // مفيش قص لأي جزء من المكتب
-    if (need > halfH) halfH = need;
+    halfH = Math.max(2.2, need / 0.9);      // المكتب يملا ~90% من المحور الأضيق
     halfW = halfH * aspect;
   }
   S.camera.left = cx - halfW; S.camera.right = cx + halfW;
